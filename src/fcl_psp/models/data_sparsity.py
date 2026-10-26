@@ -19,11 +19,12 @@ headline numbers take the no-degradation path.
 """
 
 import logging
-from typing import Tuple
+import re
+from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 from psp_helper.config import MainConfig
-from psp_helper.constants import BUS_TO_RELAY_MAPPING, CURRENT_CHANNELS, VOLTAGE_CHANNELS
+from psp_helper.constants import BUS_TO_RELAY_MAPPING
 
 logging.basicConfig(
     level=logging.INFO,
@@ -32,7 +33,67 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def apply_voltage_only_mask(reshaped_data: np.ndarray, config: MainConfig) -> np.ndarray:
+# Channel names end in "_<quantity>_L<phase>_<unit>": PROTECT-90 uses cur/vol, EvEMTBench
+# Isec/Usec. Masks select by these tokens, never by position: psp_helper's positional
+# VOLTAGE_CHANNELS/CURRENT_CHANNELS were swapped before its fix (the data is current-first).
+_CHANNEL_QUANTITY = re.compile(r"_(?P<quantity>cur|vol|Isec|Usec)_L[0-3]_[AV]$")
+_QUANTITY = {"cur": "current", "Isec": "current", "vol": "voltage", "Usec": "voltage"}
+
+
+class ChannelLayoutError(RuntimeError):
+    """Channel names do not identify which features are currents and which are voltages.
+
+    A RuntimeError rather than a ValueError: ``apply_sparsity_transform`` falls back to
+    the untouched input on ValueError, which would silently run an unmasked experiment.
+    """
+
+
+def channel_indices_by_quantity(
+    feature_names: Optional[Sequence[str]], quantity: str
+) -> List[int]:
+    """Indices of all ``"current"`` or ``"voltage"`` channels, read from the names."""
+    if feature_names is None:
+        raise ChannelLayoutError(
+            "Voltage/current masks need the feature names (pass feature_names to "
+            "apply_sparsity_transform, e.g. from sparsity_feature_names)."
+        )
+    indices = []
+    for index, name in enumerate(feature_names):
+        match = _CHANNEL_QUANTITY.search(name)
+        if match is None:
+            raise ChannelLayoutError(
+                f"Cannot tell whether channel '{name}' is a current or a voltage."
+            )
+        if _QUANTITY[match["quantity"]] == quantity:
+            indices.append(index)
+    return indices
+
+
+def sparsity_feature_names(config: MainConfig, ablation_meta: dict) -> Optional[List[str]]:
+    """
+    Feature names of the windows as they reach ``apply_sparsity_transform``, or None when
+    no name-based mask is enabled (so the default path never reads the metadata).
+
+    The relay ablation keeps whole relay blocks, so the names are cut to the same blocks.
+    """
+    if not (config.data_sparsity.voltage_loss or config.data_sparsity.current_loss):
+        return None
+    from psp_helper.windows_helper import load_meta_data
+
+    names = list(load_meta_data(config)["feature_names"])
+    if not ablation_meta.get("enabled", False):
+        return names
+    per_relay = int(config.ablation.features_per_relay)
+    return [
+        names[relay * per_relay + offset]
+        for relay in ablation_meta["selected_relays"]
+        for offset in range(per_relay)
+    ]
+
+
+def apply_voltage_only_mask(
+    reshaped_data: np.ndarray, config: MainConfig, feature_names: Optional[Sequence[str]] = None
+) -> np.ndarray:
     """
     Apply 'voltage_only' masking to the reshaped data.
 
@@ -44,13 +105,8 @@ def apply_voltage_only_mask(reshaped_data: np.ndarray, config: MainConfig) -> np
         np.ndarray: The masked data with voltage features set to 0.
     """
     if config.data_sparsity.voltage_loss:
-        _, _, n_features = reshaped_data.shape
-        num_groups = n_features // 6  # Number of 6-channel groups
-
-        voltage_indices = np.hstack(
-            [np.array(VOLTAGE_CHANNELS) + 6 * i for i in range(num_groups)]
-        )
-        reshaped_data[:, :, voltage_indices] = 0  # ✅ Fixed indexing
+        voltage_indices = channel_indices_by_quantity(feature_names, "voltage")
+        reshaped_data[:, :, voltage_indices] = 0
 
         logger.debug(
             f"Applied 'voltage_only' masking to {len(voltage_indices)} features. Shape: {reshaped_data.shape}"
@@ -61,7 +117,9 @@ def apply_voltage_only_mask(reshaped_data: np.ndarray, config: MainConfig) -> np
     return reshaped_data
 
 
-def apply_current_only_mask(reshaped_data: np.ndarray, config: MainConfig) -> np.ndarray:
+def apply_current_only_mask(
+    reshaped_data: np.ndarray, config: MainConfig, feature_names: Optional[Sequence[str]] = None
+) -> np.ndarray:
     """
     Apply 'current_only' masking to the reshaped data.
 
@@ -73,13 +131,8 @@ def apply_current_only_mask(reshaped_data: np.ndarray, config: MainConfig) -> np
         np.ndarray: The masked data with current features set to 0.
     """
     if config.data_sparsity.current_loss:
-        _, _, n_features = reshaped_data.shape
-        num_groups = n_features // 6  # Number of 6-channel groups
-
-        current_indices = np.hstack(
-            [np.array(CURRENT_CHANNELS) + 6 * i for i in range(num_groups)]
-        )
-        reshaped_data[:, :, current_indices] = 0  # ✅ Fixed indexing
+        current_indices = channel_indices_by_quantity(feature_names, "current")
+        reshaped_data[:, :, current_indices] = 0
 
         logger.debug(
             f"Applied 'current_only' masking to {len(current_indices)} features. Shape: {reshaped_data.shape}"
@@ -376,7 +429,7 @@ def sparsity_is_disabled(config: MainConfig) -> bool:
 
 
 def apply_sparsity_transform(
-    windows: np.ndarray, config: MainConfig
+    windows: np.ndarray, config: MainConfig, feature_names: Optional[Sequence[str]] = None
 ) -> Tuple[np.ndarray, Tuple[int, int, int]]:
     """
     Reshape 3D window data (samples, timesteps, features) into a 2D array suitable for model input.
@@ -385,6 +438,8 @@ def apply_sparsity_transform(
     Args:
         windows (np.ndarray): Input data of shape (n_samples, n_timesteps, n_features).
         config (MainConfig): Configuration object containing data sparsity settings.
+        feature_names: Names of the F channels in order; required for the voltage/current
+            masks (see ``sparsity_feature_names``).
 
     Returns:
         Tuple[np.ndarray, Tuple[int, int, int]]: Reshaped data and its final 3D shape.
@@ -395,6 +450,8 @@ def apply_sparsity_transform(
         slices it with fancy indexing, which copies, before any in-place work.
     """
     n_samples, n_timesteps, n_features = windows.shape
+    if feature_names is not None and len(feature_names) != n_features:
+        raise ChannelLayoutError(f"{len(feature_names)} feature names for {n_features} channels.")
 
     # Fast path: nothing would be masked, so do not materialize copies of what is
     # typically a multi-GB memmap (FC at 20 ms is ~209k x 128 x 48 float32 = ~5 GB).
@@ -415,8 +472,8 @@ def apply_sparsity_transform(
     try:
         # Apply various data sparsity techniques based on config
         reshaped_data = downsample_data(reshaped_data, config)
-        reshaped_data = apply_voltage_only_mask(reshaped_data, config)
-        reshaped_data = apply_current_only_mask(reshaped_data, config)
+        reshaped_data = apply_voltage_only_mask(reshaped_data, config, feature_names)
+        reshaped_data = apply_current_only_mask(reshaped_data, config, feature_names)
         reshaped_data = simulate_protective_relay_failure(reshaped_data, config)
         reshaped_data = simulate_bus_failure(reshaped_data, config)
         reshaped_data = apply_block_zeroing_across_timesteps(reshaped_data, config)

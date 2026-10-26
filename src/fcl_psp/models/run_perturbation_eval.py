@@ -95,9 +95,11 @@ def main(config: MainConfig) -> None:
             / f"X_fault_only_{config.dataset.topology}_W{str(config.window_extraction.window_length).replace('.', 'p')}.raw"
         )
         windows = write_filtered_memmap(windows, row_indices, fpath)
-    windows, _ = select_relay_features(windows, config)
+    windows, ablation_meta = select_relay_features(windows, config)
     sample_ids, y, labels = get_sample_ids_and_fault_targets(labels, config)
-    window_data, new_shape = data_sparsity.apply_sparsity_transform(windows, config)
+    window_data, new_shape = data_sparsity.apply_sparsity_transform(
+        windows, config, data_sparsity.sparsity_feature_names(config, ablation_meta)
+    )
     _, Ln, Fn = new_shape
     feature_names = load_meta_data(config)["feature_names"]
     layout = channel_layout(feature_names)

@@ -53,21 +53,24 @@ committed evidence under `reports/`.
 ## Installation
 
 The reference environment is Python **3.12.4** with `scikit-learn==1.8.0` (hard-pinned — the reported FC/FL
-numbers depend on this exact version; do not float it). The framework depends on the companion package
-[`psp_helper`](https://github.com/julianoelhaf/power-grid-and-ai-helper-functions), which provides the config
-schema, label constants, the Eq. 5 onset-validity rule, and the windowed-data loaders. It is not on PyPI, so it
-is installed directly from its repository, pinned to an immutable commit.
+numbers depend on this exact version; do not float it).
+
+The framework depends on the companion package `psp_helper`, which provides the config schema, label
+constants, the Eq. 5 onset-validity rule, and the windowed-data loaders. `psp_helper` is the authors'
+internal package and is **not publicly released**: it is not on PyPI, and it is not listed as a dependency
+in `pyproject.toml` here. To run the pipeline, request it from the corresponding author
+(julian.oelhaf@fau.de) and install it before this package. This code is tested against psp_helper
+commit `f2713ce`.
 
 ```bash
-# 1) companion package, pinned to the immutable commit the released pipeline runs against
-pip install "psp_helper @ git+https://github.com/julianoelhaf/power-grid-and-ai-helper-functions.git@2c78db4"
+# 1) companion package: the copy obtained from the authors
+pip install /path/to/psp_helper
 
 # 2) this package (+ dev tools for tests and linting)
 pip install -e ".[dev]"      # or: make requirements
 ```
 
-`pyproject.toml` declares `psp_helper` as a pinned git dependency, so step 2 alone pulls it in. For a
-byte-for-byte environment, install from the full transitive pin:
+For a byte-for-byte environment, install from the full transitive pin:
 
 ```bash
 pip install -r requirements-lock.txt   # exact env: Python 3.12.4, scikit-learn 1.8.0, numpy 2.5.1, ...
@@ -221,7 +224,7 @@ Site-specific absolute paths were replaced with placeholders throughout — chie
 and `src/fcl_psp/` module docstrings; point them at your own data root, scratch space, checkout
 and environment before running anything.
 
-The companion package [`psp_helper`](https://github.com/julianoelhaf/power-grid-and-ai-helper-functions)
+The companion package [`psp_helper`](#installation)
 (config schema, constants, windowing incl. the onset-validity rule) lives in a separate
 repository. `pyproject.toml` pins it to an immutable commit — adjust that requirement to
 wherever you obtain it.

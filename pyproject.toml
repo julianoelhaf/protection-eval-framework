@@ -27,7 +27,7 @@ dependencies = [
     # Pinned to an immutable commit for reproducibility (the version the released
     # pipeline runs against). Replace with a release
     # tag on `main` once one is cut.
-    "psp_helper @ git+https://github.com/julianoelhaf/power-grid-and-ai-helper-functions.git@2c78db4",
+    # psp_helper: companion package, not publicly released -- see README "Installation".
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

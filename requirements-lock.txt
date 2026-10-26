@@ -1,6 +1,6 @@
 # Locked environment for the IJEPES revision (Experiments A & B).
 # Generated from the validated venv (Python 3.12.4, Linux, scikit-learn 1.8.0).
-# psp_helper and fcl_psp are installed editable (see pyproject.toml for the pinned psp_helper commit).
+# psp_helper (companion package, see README "Installation") and fcl_psp are installed separately.
 # Third-party pins:
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.1

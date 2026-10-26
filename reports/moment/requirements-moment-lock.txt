@@ -3,9 +3,8 @@
 # scikit-learn 1.8.0 env in requirements-lock.txt (MOMENT needs torch).
 #
 # Three packages were installed editable rather than from PyPI and are therefore not pinned below:
-#   * psp_helper  -- companion package (config schema, constants, windowing). Install the same
-#                    commit the released pipeline runs against:
-#                    pip install "psp_helper @ git+https://github.com/julianoelhaf/power-grid-and-ai-helper-functions.git@2c78db4"
+#   * psp_helper  -- companion package (config schema, constants, windowing); not publicly
+#                    released, see README "Installation".
 #   * dl_psp      -- this repository, installed editable under its former package name
 #                    (the historical dl_psp -> fcl_psp rename; see tests/test_imports.py).
 #                    Install with: pip install -e .

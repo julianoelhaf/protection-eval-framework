@@ -355,7 +355,9 @@ def main(config: MainConfig) -> None:
     sample_ids, y, labels = get_sample_ids_and_fault_targets(labels, config)
 
     # Apply data sparsity transformation
-    window_data, new_shape = data_sparsity.apply_sparsity_transform(windows, config)
+    window_data, new_shape = data_sparsity.apply_sparsity_transform(
+        windows, config, data_sparsity.sparsity_feature_names(config, ablation_meta)
+    )
 
     # Get task type from target_label
     task_type = get_task_type(config)
