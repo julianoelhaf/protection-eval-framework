@@ -34,8 +34,8 @@ import hydra
 import numpy as np
 import pandas as pd
 from omegaconf import OmegaConf
-from psp_helper.config import MainConfig
-from psp_helper.windows_helper import load_meta_data, load_windows_and_labels
+from gridwaveforms.config import MainConfig
+from gridwaveforms.windows_helper import load_meta_data, load_windows_and_labels
 from sklearn.metrics import f1_score, mean_absolute_error
 from sklearn.model_selection import GroupKFold
 
@@ -179,7 +179,7 @@ def _run_fc(config, bcfg, windows, labels, y, sample_ids, gkf, registry, spc, ru
         pred_te = clf.predict(feat_te)
         f1 = f1_score(y[te], pred_te, average="macro", zero_division=0)
         # fault-only macro-F1 (drop true no_fault rows) for the Fig.3 companion
-        from psp_helper.constants import FAULT_LABEL_TO_ID
+        from gridwaveforms.constants import FAULT_LABEL_TO_ID
 
         nf = FAULT_LABEL_TO_ID["no_fault"]
         fmask = y[te] != nf

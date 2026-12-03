@@ -8,7 +8,7 @@ Pure functions on ``(N, L, F)`` float32 window tensors. Each operator:
     numbers exactly.
 
 Channel addressing is resolved from ``feature_names`` (the authoritative order
-from ``load_meta_data``), NOT from ``psp_helper.constants.CURRENT_CHANNELS``:
+from ``load_meta_data``), NOT from ``gridwaveforms.constants.CURRENT_CHANNELS``:
 the actual PROTECT-90 windows order channels currents-first (0-2) then voltages
 (3-5) per relay, which is the opposite of those constants. Resolving by the
 ``_cur_`` / ``_vol_`` tokens in the names is therefore mandatory for correctness.

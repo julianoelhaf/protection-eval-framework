@@ -9,7 +9,7 @@ description = "A standardized framework and reproducibility harness for machine 
 readme = "README.md"
 authors = [{ name = "Julian Oelhaf", email = "julian.oelhaf@fau.de" }]
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
     "hydra-core",
     "numpy",
@@ -21,13 +21,7 @@ dependencies = [
     "wandb",
     "mlflow",
     "tabulate",
-    # Companion package providing the config schema, constants, and windowed-data
-    # loaders (incl. the Eq. 5 onset validity). Not on PyPI; installed from the
-    # companion repository. See README "Installation".
-    # Pinned to an immutable commit for reproducibility (the version the released
-    # pipeline runs against). Replace with a release
-    # tag on `main` once one is cut.
-    # psp_helper: companion package, not publicly released -- see README "Installation".
+    "gridwaveforms[contract] @ git+https://github.com/julianoelhaf/GridWaveforms.git@b47050c6e74b8ece858a821770b7f637ab5e3b62",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

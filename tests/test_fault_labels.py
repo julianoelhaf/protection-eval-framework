@@ -2,12 +2,12 @@
 
 These exercise pure functions only (no dataset, no model training) and validate
 the label string format, the no-fault path, the error path, and consistency with
-the canonical ``FAULT_LABEL_TO_ID`` map from ``psp_helper``.
+the canonical ``FAULT_LABEL_TO_ID`` map from ``gridwaveforms``.
 """
 
 import pandas as pd
 import pytest
-from psp_helper.constants import FAULT_LABEL_TO_ID
+from gridwaveforms.constants import FAULT_LABEL_TO_ID
 
 from fcl_psp.models.run_model import build_fault_label, create_fault_classes
 

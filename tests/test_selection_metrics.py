@@ -9,7 +9,7 @@ import math
 
 import pandas as pd
 import pytest
-from psp_helper.constants import FAULT_ID_TO_LABEL
+from gridwaveforms.constants import FAULT_ID_TO_LABEL
 
 import fcl_psp.models.selection_metrics as sm
 

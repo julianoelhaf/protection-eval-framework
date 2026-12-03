@@ -7,7 +7,7 @@ of the two impedance locators under ideal (no-infeed) conditions.
 
 import numpy as np
 import pytest
-from psp_helper.constants import FAULT_LABEL_TO_ID
+from gridwaveforms.constants import FAULT_LABEL_TO_ID
 
 from fcl_psp.baselines.algorithms.fault_location import two_ended_positive_sequence
 from fcl_psp.baselines.algorithms.single_ended import single_ended_reactance

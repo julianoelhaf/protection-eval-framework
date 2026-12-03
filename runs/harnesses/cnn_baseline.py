@@ -13,7 +13,7 @@ with channel widths 48->64->128->128, global average pool, linear head. Adam lr 
 batch 256, <=50 epochs, early stop (patience 8) on an episode-grouped 10% train-internal
 validation split. CrossEntropy (FC) / MSE (FL).
 
-Run in the py_dl conda env (has torch+cu, sklearn, hydra, psp_helper):
+Run in the py_dl conda env (has torch+cu, sklearn, hydra, gridwaveforms):
     /path/to/conda/envs/py_dl/bin/python runs/harnesses/cnn_baseline.py <tag> <target> <wl>
 """
 import os
@@ -129,7 +129,7 @@ def main():
     p(tag, "RUN", target=target, wl=wl, device=device, torch=torch.__version__, seed=SEED)
 
     from fcl_psp.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
-    from psp_helper.windows_helper import load_windows_and_labels
+    from gridwaveforms.windows_helper import load_windows_and_labels
     windows, labels, ri = load_windows_and_labels(cfg)
     if ri is not None:
         windows = write_filtered_memmap(windows, ri, os.path.join(WINDIR, f"X_fo_cnn_{tag}.raw"))

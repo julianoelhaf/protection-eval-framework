@@ -175,7 +175,7 @@ def test_unparseable_channel_name_stops():
 
 def test_feature_names_follow_the_relay_ablation(monkeypatch):
     monkeypatch.setattr(
-        "psp_helper.windows_helper.load_meta_data", lambda _cfg: {"feature_names": NAMES}
+        "gridwaveforms.windows_helper.load_meta_data", lambda _cfg: {"feature_names": NAMES}
     )
     cfg = _cfg(voltage_loss=True)
     assert sparsity_feature_names(_cfg(), {"enabled": False}) is None  # nothing to mask

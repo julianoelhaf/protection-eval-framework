@@ -1,6 +1,6 @@
 """Typed config for Experiment B perturbation sweeps.
 
-Loaded *outside* ``psp_helper.config.MainConfig`` (which is an external
+Loaded *outside* ``gridwaveforms.config.MainConfig`` (which is an external
 structured schema that would reject unknown groups). The evaluator builds this
 via ``OmegaConf.structured(PerturbationConfig)`` merged with
 ``config/perturbation/default.yaml`` and any CLI overrides.

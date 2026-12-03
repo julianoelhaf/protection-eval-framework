@@ -8,7 +8,7 @@ offset).
 All operators are pure functions on ``(N, L, F)`` float32 arrays, never mutate
 their input, and take an explicit ``numpy.random.Generator`` for reproducibility.
 Channel addressing is resolved from ``feature_names`` (authoritative), never from
-the ``psp_helper.constants`` current/voltage index constants (which disagree with
+the ``gridwaveforms.constants`` current/voltage index constants (which disagree with
 the actual dataset's channel order — currents are channels 0-2, voltages 3-5).
 """
 

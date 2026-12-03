@@ -8,7 +8,7 @@ from typing import Dict, List, Literal, Sequence, Tuple
 import numpy as np
 import pandas as pd
 import wandb
-from psp_helper.constants import TaskType
+from gridwaveforms.constants import TaskType
 from sklearn.metrics import (
     f1_score,
     mean_absolute_error,
