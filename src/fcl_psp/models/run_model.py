@@ -13,9 +13,9 @@ import hydra
 import numpy as np
 import pandas as pd
 import wandb
-from psp_helper.config import MainConfig
-from psp_helper.constants import FAULT_ID_TO_LABEL, FAULT_LABEL_TO_ID
-from psp_helper.windows_helper import load_windows_and_labels
+from gridwaveforms.config import MainConfig
+from gridwaveforms.constants import FAULT_ID_TO_LABEL, FAULT_LABEL_TO_ID
+from gridwaveforms.windows_helper import load_windows_and_labels
 from sklearn.metrics import (
     f1_score,
     mean_absolute_error,

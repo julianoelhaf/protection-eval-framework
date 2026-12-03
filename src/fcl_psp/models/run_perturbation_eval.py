@@ -34,8 +34,8 @@ import hydra
 import numpy as np
 import pandas as pd
 from omegaconf import OmegaConf
-from psp_helper.config import MainConfig
-from psp_helper.windows_helper import load_meta_data, load_windows_and_labels
+from gridwaveforms.config import MainConfig
+from gridwaveforms.windows_helper import load_meta_data, load_windows_and_labels
 from sklearn.metrics import f1_score, mean_absolute_error
 from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler

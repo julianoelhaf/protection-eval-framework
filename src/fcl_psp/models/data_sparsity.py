@@ -23,8 +23,8 @@ import re
 from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
-from psp_helper.config import MainConfig
-from psp_helper.constants import BUS_TO_RELAY_MAPPING
+from gridwaveforms.config import MainConfig
+from gridwaveforms.constants import BUS_TO_RELAY_MAPPING
 
 logging.basicConfig(
     level=logging.INFO,
@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 
 
 # Channel names end in "_<quantity>_L<phase>_<unit>": PROTECT-90 uses cur/vol, EvEMTBench
-# Isec/Usec. Masks select by these tokens, never by position: psp_helper's positional
+# Isec/Usec. Masks select by these tokens, never by position: gridwaveforms's positional
 # VOLTAGE_CHANNELS/CURRENT_CHANNELS were swapped before its fix (the data is current-first).
 _CHANNEL_QUANTITY = re.compile(r"_(?P<quantity>cur|vol|Isec|Usec)_L[0-3]_[AV]$")
 _QUANTITY = {"cur": "current", "Isec": "current", "vol": "voltage", "Usec": "voltage"}
@@ -78,7 +78,7 @@ def sparsity_feature_names(config: MainConfig, ablation_meta: dict) -> Optional[
     """
     if not (config.data_sparsity.voltage_loss or config.data_sparsity.current_loss):
         return None
-    from psp_helper.windows_helper import load_meta_data
+    from gridwaveforms.windows_helper import load_meta_data
 
     names = list(load_meta_data(config)["feature_names"])
     if not ablation_meta.get("enabled", False):

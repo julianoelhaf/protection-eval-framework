@@ -29,7 +29,7 @@ was read from.
 | `run_obs.py` | `run_obs.sbatch` + `obs_cmds.txt` | `run_obs_results.txt` | `obs_{task}_{model}_{s#\|p#-#}_W{w}` | `tab:fc_observability`, `tab:fl_observability` |
 | `run_runtime.py` | `run_runtime.sbatch` | `run_runtime_results.txt` | `rt_{fc,fl}_{mlp,gb}_W{20,50}` | `tab:fc_runtime_compact`, `tab:fl_runtime_compact` |
 | `b4_generalization.py` | `b4.sbatch` + `b4_joblist.txt` | `b4_generalization_results.txt` | `b4_{fc,fl}_{mlp,gb}_{hi,lo}` | `tab:generalization_shift` |
-| `build_windows_10ms.py` | `run_build10.sbatch` | (builds 10 ms windows) | — | prerequisite for `tim10_*` |
+| `build_windows_10ms.py` | `run_build10.sbatch` | `BUILD10` prepared episodes and `OUT10` new output directory | — | prerequisite for `tim10_*` |
 | `plot_perturbation.py` | — | (fidelity figures) | — | `tab:fidelity_*` figures |
 
 The reduced-observability rows are **derived**: the paper's "single relay" cell is the mean of the 8

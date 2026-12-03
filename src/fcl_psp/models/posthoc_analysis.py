@@ -13,8 +13,8 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 import wandb
-from psp_helper.config import MainConfig
-from psp_helper.constants import FAULT_ID_TO_LABEL
+from gridwaveforms.config import MainConfig
+from gridwaveforms.constants import FAULT_ID_TO_LABEL
 from sklearn.metrics import (
     classification_report,
     confusion_matrix,

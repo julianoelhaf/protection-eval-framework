@@ -1,8 +1,8 @@
 from typing import Any, Optional, Tuple
 
 import wandb
-from psp_helper.config import MainConfig
-from psp_helper.constants import TaskType
+from gridwaveforms.config import MainConfig
+from gridwaveforms.constants import TaskType
 
 
 def wandb_log_dataset_params(

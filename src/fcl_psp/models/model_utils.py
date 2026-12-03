@@ -2,8 +2,8 @@ import inspect
 import logging
 from typing import Any, Dict, Type
 
-from psp_helper.config import MainConfig
-from psp_helper.constants import FAULT_TARGET_TASK_TYPE, TaskType
+from gridwaveforms.config import MainConfig
+from gridwaveforms.constants import FAULT_TARGET_TASK_TYPE, TaskType
 
 # Regression models
 # Classification models

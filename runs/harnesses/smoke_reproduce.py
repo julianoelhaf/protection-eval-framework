@@ -41,7 +41,7 @@ def run(target, model_name, wl):
         )
     from fcl_psp.models.model_utils import create_model_from_name, get_task_type
     from fcl_psp.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
-    from psp_helper.windows_helper import load_windows_and_labels
+    from gridwaveforms.windows_helper import load_windows_and_labels
 
     windows, labels, ri = load_windows_and_labels(cfg)
     if ri is not None:

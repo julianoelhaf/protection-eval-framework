@@ -39,8 +39,8 @@ from pathlib import Path
 import hydra
 import numpy as np
 import pandas as pd
-from psp_helper.config import MainConfig
-from psp_helper.windows_helper import load_meta_data, load_windows_and_labels
+from gridwaveforms.config import MainConfig
+from gridwaveforms.windows_helper import load_meta_data, load_windows_and_labels
 from sklearn.metrics import f1_score
 from sklearn.model_selection import GroupKFold
 
@@ -122,7 +122,7 @@ def main(config: MainConfig) -> None:
                         )
 
     if task == "fc":
-        from psp_helper.constants import FAULT_LABEL_TO_ID
+        from gridwaveforms.constants import FAULT_LABEL_TO_ID
 
         nf = FAULT_LABEL_TO_ID["no_fault"]
         clf = ConventionalFaultClassifier(registry, spc, bcfg.fc.pickup_grid, bcfg.fc.ground_grid)

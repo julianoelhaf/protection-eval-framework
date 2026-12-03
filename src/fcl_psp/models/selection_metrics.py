@@ -5,7 +5,7 @@ from typing import Dict, Optional
 import numpy as np
 import pandas as pd
 import wandb
-from psp_helper.constants import FAULT_ID_TO_LABEL
+from gridwaveforms.constants import FAULT_ID_TO_LABEL
 from sklearn.metrics import f1_score, precision_score, recall_score
 
 

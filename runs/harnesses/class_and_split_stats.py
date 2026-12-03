@@ -24,14 +24,14 @@ def load(target, w):
             f"training.target_label={target}",
             f"window_extraction.window_length={w}"])
     from fcl_psp.models.run_model import get_sample_ids_and_fault_targets
-    from psp_helper.windows_helper import load_windows_and_labels
+    from gridwaveforms.windows_helper import load_windows_and_labels
     _, labels, ri = load_windows_and_labels(cfg)
     sids, y, labels = get_sample_ids_and_fault_targets(labels, cfg)
     return cfg, np.asarray(sids), np.asarray(y)
 
 
 def main():
-    from psp_helper.constants import FAULT_LABEL_TO_ID
+    from gridwaveforms.constants import FAULT_LABEL_TO_ID
     id2lab = {v: k for k, v in FAULT_LABEL_TO_ID.items()}
     cfg, sids, y = load("event_type", 0.020)
     N = len(y); cnt = Counter(y.tolist())

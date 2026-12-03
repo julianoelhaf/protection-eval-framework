@@ -23,7 +23,7 @@ from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 import pandas as pd
-from psp_helper.constants import FAULT_LABEL_TO_ID
+from gridwaveforms.constants import FAULT_LABEL_TO_ID
 from sklearn.metrics import f1_score
 
 from fcl_psp.baselines.algorithms.fault_location import locate_two_ended

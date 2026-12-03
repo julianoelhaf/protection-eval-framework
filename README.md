@@ -55,25 +55,19 @@ committed evidence under `reports/`.
 The reference environment is Python **3.12.4** with `scikit-learn==1.8.0` (hard-pinned — the reported FC/FL
 numbers depend on this exact version; do not float it).
 
-The framework depends on the companion package `psp_helper`, which provides the config schema, label
-constants, the Eq. 5 onset-validity rule, and the windowed-data loaders. `psp_helper` is the authors'
-internal package and is **not publicly released**: it is not on PyPI, and it is not listed as a dependency
-in `pyproject.toml` here. To run the pipeline, request it from the corresponding author
-(julian.oelhaf@fau.de) and install it before this package. This code is tested against psp_helper
-commit `f2713ce`.
+The framework uses [GridWaveforms](https://github.com/julianoelhaf/GridWaveforms) for configuration,
+label constants, the Eq. 5 onset-validity rule, and windowed-data loading. With Python and Git installed,
+install the framework and its pinned GridWaveforms revision from the checkout root.
 
 ```bash
-# 1) companion package: the copy obtained from the authors
-pip install /path/to/psp_helper
-
-# 2) this package (+ dev tools for tests and linting)
-pip install -e ".[dev]"      # or: make requirements
+python -m pip install -e ".[dev]"
 ```
 
-For a byte-for-byte environment, install from the full transitive pin:
+To reuse the paper’s third-party pins, install them before the framework in a fresh Python 3.12.4 environment.
 
 ```bash
-pip install -r requirements-lock.txt   # exact env: Python 3.12.4, scikit-learn 1.8.0, numpy 2.5.1, ...
+python -m pip install -r requirements-lock.txt
+python -m pip install -c requirements-lock.txt -e ".[dev]"
 ```
 
 **Optional — 1D-CNN baseline (PyTorch).** The learned CNN baseline runs in a separate conda environment with
@@ -91,9 +85,20 @@ on the command line (`dataset.dataset_directory=/path/to/protect90`) or by editi
 
 Models consume **windowed** tensors, cached on disk as `X_<topology>_W<window>_S<stride>.raw` (float32 memmap)
 plus `y_<topology>_W<window>_S<stride>.parquet` (e.g. `X_hv_double_line_90kv_W0p020_S0p005.raw`). PROTECT-90
-ships already preprocessed (per-episode pickles), so only the windowing stage runs; it is produced by the
-`psp_helper` companion (`create_windows`, parameterized by `WINDOW_LENGTH` / `STEP_LENGTH`). Window caches
-are regenerated artifacts and are **not** tracked in git.
+ships preprocessed episodes. GridWaveforms builds the windows from those episodes and their event labels.
+Window caches are regenerated artifacts.
+
+To build the 10 ms partition with a 5 ms stride, place the episode pickles in `preprocessed_data/` and
+the comma-separated label table in `labels.csv` in the same input directory. Use a new output directory
+outside the input directory.
+
+```bash
+BUILD10=/absolute/prepared-protect90 OUT10=/absolute/new-windows \
+  python runs/harnesses/build_windows_10ms.py
+```
+
+For the same build on SLURM, submit `runs/drivers/run_build10.sbatch` from the framework checkout with
+`BUILD10` and `OUT10` in the environment. Select the partition, time, and memory for your dataset size at submission.
 
 ---
 
@@ -223,11 +228,6 @@ Site-specific absolute paths were replaced with placeholders throughout — chie
 `hpc/` and `runs/drivers/`, and in the copy-pasteable usage examples in the `runs/harnesses/`
 and `src/fcl_psp/` module docstrings; point them at your own data root, scratch space, checkout
 and environment before running anything.
-
-The companion package [`psp_helper`](#installation)
-(config schema, constants, windowing incl. the onset-validity rule) lives in a separate
-repository. `pyproject.toml` pins it to an immutable commit — adjust that requirement to
-wherever you obtain it.
 
 ---
 
