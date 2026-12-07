@@ -4,8 +4,6 @@ Reuses the exact model factory, per-fold StandardScaler, and deterministic
 GroupKFold split. Writes per-fold + summary lines to $REPRO_OUT (append).
 Window dir from $WINDIR. Run one (target, model, wl) per invocation.
 """
-import copy
-import gc
 import os
 import sys
 import time
@@ -13,8 +11,7 @@ import time
 import numpy as np
 from hydra import compose, initialize_config_dir
 from sklearn.metrics import f1_score, mean_absolute_error
-from sklearn.model_selection import GroupKFold
-from sklearn.preprocessing import StandardScaler
+from fcl_psp.models.reference_cv import grouped_splits, predict_folds
 
 CFG_DIR = "/path/to/repos/protection-eval-framework/config"
 WINDIR = os.environ.get("WINDIR", "/path/to/scratch/win_fl")
@@ -48,23 +45,12 @@ def run(target, model_name, wl):
         fp = os.path.join(WINDIR, f"X_fault_only_repro_{target}_{str(wl).replace('.', 'p')}.raw")
         windows = write_filtered_memmap(windows, ri, fp)
     sample_ids, y, labels = get_sample_ids_and_fault_targets(labels, cfg)
-    N, L, F = windows.shape
     task = get_task_type(cfg)
     model = create_model_from_name(cfg)
-    gkf = GroupKFold(n_splits=int(cfg.training.n_splits))
+    splits = grouped_splits(y, sample_ids, int(cfg.training.n_splits))
     t_all = time.time()
     scores = []
-    for i, (tr, te) in enumerate(gkf.split(np.zeros(N), y, groups=sample_ids), start=1):
-        Xtr = np.asarray(windows[tr]).reshape(len(tr), L * F)
-        sc = StandardScaler(copy=False)
-        Xtr = sc.fit_transform(Xtr)
-        m = copy.deepcopy(model).fit(Xtr, y[tr])
-        del Xtr
-        gc.collect()
-        Xte = sc.transform(np.asarray(windows[te]).reshape(len(te), L * F))
-        pred = m.predict(Xte)
-        del Xte, m
-        gc.collect()
+    for _, te, pred in predict_folds(windows, y, splits, model):
         if task in ("binary", "multiclass"):
             s, name = float(f1_score(y[te], pred, average="macro", zero_division=0)), "macroF1"
         else:

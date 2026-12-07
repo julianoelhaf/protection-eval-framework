@@ -1,0 +1,127 @@
+{
+  "dataset_doi": "10.5281/zenodo.21109169",
+  "release_md5": {
+    "hv_double_line_90kv_preprocessed_data.zip": "7cf176f169299b825ba6a6be102edca8",
+    "hv_double_line_90kv_labels.csv": "5f015330f77ed53b76bd5db26e83c48d"
+  },
+  "gridwaveforms_revision": "c20d6a3b56666690f7880e6a5a3c3097bc0349e3",
+  "extraction": {
+    "sampling_frequency": 6400,
+    "window_length": 0.02,
+    "step_length_seconds": 0.005,
+    "period_of_interest": 0.08,
+    "crop_boundary": "recorded_timestamps",
+    "alignment": "legacy",
+    "mode": "sliding"
+  },
+  "model": "mlp_classifier",
+  "target": "event_type",
+  "seed": 42,
+  "n_splits": 5,
+  "episodes": 9022,
+  "shape": [
+    261638,
+    128,
+    48
+  ],
+  "feature_names": [
+    "Bus_1_Line_01_02A_cur_L1_A",
+    "Bus_1_Line_01_02A_cur_L2_A",
+    "Bus_1_Line_01_02A_cur_L3_A",
+    "Bus_1_Line_01_02A_vol_L1_V",
+    "Bus_1_Line_01_02A_vol_L2_V",
+    "Bus_1_Line_01_02A_vol_L3_V",
+    "Bus_1_Line_01_02B_cur_L1_A",
+    "Bus_1_Line_01_02B_cur_L2_A",
+    "Bus_1_Line_01_02B_cur_L3_A",
+    "Bus_1_Line_01_02B_vol_L1_V",
+    "Bus_1_Line_01_02B_vol_L2_V",
+    "Bus_1_Line_01_02B_vol_L3_V",
+    "Bus_2_Line_01_02A_cur_L1_A",
+    "Bus_2_Line_01_02A_cur_L2_A",
+    "Bus_2_Line_01_02A_cur_L3_A",
+    "Bus_2_Line_01_02A_vol_L1_V",
+    "Bus_2_Line_01_02A_vol_L2_V",
+    "Bus_2_Line_01_02A_vol_L3_V",
+    "Bus_2_Line_01_02B_cur_L1_A",
+    "Bus_2_Line_01_02B_cur_L2_A",
+    "Bus_2_Line_01_02B_cur_L3_A",
+    "Bus_2_Line_01_02B_vol_L1_V",
+    "Bus_2_Line_01_02B_vol_L2_V",
+    "Bus_2_Line_01_02B_vol_L3_V",
+    "Bus_2_Line_02_03A_cur_L1_A",
+    "Bus_2_Line_02_03A_cur_L2_A",
+    "Bus_2_Line_02_03A_cur_L3_A",
+    "Bus_2_Line_02_03A_vol_L1_V",
+    "Bus_2_Line_02_03A_vol_L2_V",
+    "Bus_2_Line_02_03A_vol_L3_V",
+    "Bus_2_Line_02_03B_cur_L1_A",
+    "Bus_2_Line_02_03B_cur_L2_A",
+    "Bus_2_Line_02_03B_cur_L3_A",
+    "Bus_2_Line_02_03B_vol_L1_V",
+    "Bus_2_Line_02_03B_vol_L2_V",
+    "Bus_2_Line_02_03B_vol_L3_V",
+    "Bus_3_Line_02_03A_cur_L1_A",
+    "Bus_3_Line_02_03A_cur_L2_A",
+    "Bus_3_Line_02_03A_cur_L3_A",
+    "Bus_3_Line_02_03A_vol_L1_V",
+    "Bus_3_Line_02_03A_vol_L2_V",
+    "Bus_3_Line_02_03A_vol_L3_V",
+    "Bus_3_Line_02_03B_cur_L1_A",
+    "Bus_3_Line_02_03B_cur_L2_A",
+    "Bus_3_Line_02_03B_cur_L3_A",
+    "Bus_3_Line_02_03B_vol_L1_V",
+    "Bus_3_Line_02_03B_vol_L2_V",
+    "Bus_3_Line_02_03B_vol_L3_V"
+  ],
+  "label_columns": [
+    "sample_id",
+    "window_idx",
+    "window_start_time",
+    "status",
+    "event_type",
+    "y_phase_A",
+    "y_phase_B",
+    "y_phase_C",
+    "y_is_grounded",
+    "y_fault_present"
+  ],
+  "class_counts": [
+    234572,
+    2295,
+    2259,
+    2283,
+    2175,
+    2316,
+    2262,
+    2175,
+    2277,
+    2205,
+    6819
+  ],
+  "fold_sizes": [
+    [
+      52345,
+      1805
+    ],
+    [
+      52345,
+      1805
+    ],
+    [
+      52316,
+      1804
+    ],
+    [
+      52316,
+      1804
+    ],
+    [
+      52316,
+      1804
+    ]
+  ],
+  "raw_sha256": "324cbf50077a18dfc6738375bf4c80fd424b4c872495957288e661bd8052c78e",
+  "ordered_labels_sha256": "ba26703fa585ea112fc583bb7acd872b93bd758bf3a3d3161771c76a50cfc087",
+  "episode_folds_sha256": "3253114414b45b2867004f0162e5fd790a4cc6e4eb2ce4cf4c8c578251ae6d58"
+}
