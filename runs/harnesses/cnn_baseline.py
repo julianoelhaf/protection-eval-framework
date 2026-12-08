@@ -15,13 +15,25 @@ validation split. CrossEntropy (FC) / MSE (FL).
 
 Run in the py_dl conda env (has torch+cu, sklearn, hydra, gridwaveforms):
     /path/to/conda/envs/py_dl/bin/python runs/harnesses/cnn_baseline.py <tag> <target> <wl>
+
+Set CNN_CKPT_DIR to a unique shared directory per experiment to enable resume.
+SIGUSR1 requests a pause at an epoch or fold boundary. Exit 99 indicates a saved
+checkpoint. Reuse the same directory to continue. Its result.json is the
+completion record and contains the summary and per-fold results. CNN_OUT is
+used for the unsliced invocation.
 """
+import hashlib
 import os
 import sys
 import time
+from contextlib import nullcontext
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from hydra import compose, initialize_config_dir
+from omegaconf import OmegaConf
+from sklearn import __version__ as sklearn_version
 from sklearn.metrics import f1_score, mean_absolute_error
 from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from sklearn.preprocessing import StandardScaler
@@ -29,6 +41,8 @@ from sklearn.preprocessing import StandardScaler
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
+
+from cnn_checkpoint import Checkpoint, PauseRequested, restore_rng, rng_state
 
 CFG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config")
 WINDIR = os.environ.get("WINDIR", "/path/to/datasets/PROTECT-90/windows/PROTECT-90")
@@ -68,7 +82,7 @@ def scale_reshape(windows, idx, sc, L, F, fit):
     return X.reshape(len(idx), L, F).transpose(0, 2, 1).copy()   # (n, F, L)
 
 
-def train_fold(Xtr, ytr, Xte, task, sids_tr, device):
+def train_fold(Xtr, ytr, Xte, task, sids_tr, device, max_epochs, active, save_epoch):
     n_out = (int(ytr.max()) + 1) if task == "clf" else 1
     # episode-grouped internal val split for early stopping
     gss = GroupShuffleSplit(n_splits=1, test_size=0.1, random_state=SEED)
@@ -82,7 +96,18 @@ def train_fold(Xtr, ytr, Xte, task, sids_tr, device):
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
     lossf = nn.CrossEntropyLoss() if task == "clf" else nn.MSELoss()
     best_val, best_state, patience, wait = np.inf, None, 8, 0
-    for epoch in range(3 if SMOKE else 50):
+    next_epoch, best_epoch = 0, None
+    if active is not None:
+        model.load_state_dict(active["model"])
+        opt.load_state_dict(active["optimizer"])
+        next_epoch = active["next_epoch"]
+        best_val, best_state = active["best_val"], active["best_state"]
+        best_epoch, wait = active["best_epoch"], active["wait"]
+        restore_rng(active["rng"])
+
+    for epoch in range(next_epoch, max_epochs):
+        if wait >= patience:
+            break
         model.train()
         for xb, yb in dl_tr:
             xb, yb = xb.to(device), yb.to(device)
@@ -98,11 +123,23 @@ def train_fold(Xtr, ytr, Xte, task, sids_tr, device):
                 vloss += (lossf(out, yb) if task == "clf" else lossf(out.squeeze(1), yb)).item(); nb += 1
         vloss /= max(nb, 1)
         if vloss < best_val - 1e-5:
-            best_val, best_state, wait = vloss, {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}, 0
+            best_val = vloss
+            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            best_epoch, wait = epoch + 1, 0
         else:
             wait += 1
-            if wait >= patience:
-                break
+        next_epoch = epoch + 1
+        if save_epoch is not None:
+            save_epoch({
+                "next_epoch": next_epoch,
+                "model": model.state_dict(),
+                "optimizer": opt.state_dict(),
+                "best_val": best_val,
+                "best_state": best_state,
+                "best_epoch": best_epoch,
+                "wait": wait,
+                "rng": rng_state(device),
+            })
     if best_state is not None:
         model.load_state_dict(best_state)
     model.eval()
@@ -112,12 +149,84 @@ def train_fold(Xtr, ytr, Xte, task, sids_tr, device):
             xb = torch.tensor(Xte[i:i + 512]).to(device)
             out = model(xb)
             preds.append((out.argmax(1) if task == "clf" else out.squeeze(1)).cpu().numpy())
-    return np.concatenate(preds), epoch + 1
+    return np.concatenate(preds), next_epoch, best_epoch, va_i
+
+
+def array_digest(values):
+    array = np.ascontiguousarray(values)
+    if array.dtype.hasobject:
+        array = array.astype(str)
+    h = hashlib.sha256(f"{array.dtype}:{array.shape}".encode())
+    h.update(memoryview(array).cast("B"))
+    return h.hexdigest()
+
+
+def run_folds(tag, windows, y, sample_ids, task, device, n_splits, max_epochs, checkpoint,
+              *, smoke=False):
+    state = checkpoint.read_state() if checkpoint else {"completed": [], "active": None, "rng": None}
+    completed = state["completed"]
+    if state["rng"] is not None:
+        restore_rng(state["rng"])
+    _, length, features = windows.shape
+    yv = y.astype(np.int64 if task == "clf" else np.float32)
+    folds = GroupKFold(n_splits=n_splits).split(np.zeros(len(y)), y, groups=sample_ids)
+    for fold, (tr, te) in enumerate(folds, 1):
+        if fold <= len(completed):
+            continue
+        if smoke:
+            tr, te = tr[:3000], te[:800]
+        sc = StandardScaler(copy=False)
+        Xtr = scale_reshape(windows, tr, sc, length, features, fit=True)
+        Xte = scale_reshape(windows, te, sc, length, features, fit=False)
+
+        def save_epoch(active):
+            checkpoint.advance(
+                {"completed": completed, "active": active, "rng": active["rng"]},
+                fold=fold, epoch=active["next_epoch"],
+            )
+
+        pred, epochs, best_epoch, va_i = train_fold(
+            Xtr, yv[tr], Xte, task, sample_ids[tr], device, max_epochs, state["active"],
+            save_epoch if checkpoint else None,
+        )
+        score = (
+            float(f1_score(yv[te], pred, average="macro", zero_division=0))
+            if task == "clf" else float(mean_absolute_error(yv[te], pred))
+        )
+        row = {"fold": fold, "epochs": epochs, "best_epoch": best_epoch, "score": score}
+        if checkpoint:
+            row.update(
+                train=array_digest(tr), validation=array_digest(tr[va_i]), test=array_digest(te),
+                predictions=array_digest(pred),
+            )
+        completed.append(row)
+        p(tag, "FOLD", fold=fold, epochs=epochs, score=round(score, 4))
+        del Xtr, Xte
+        state = {"completed": completed, "active": None, "rng": None}
+        if checkpoint:
+            state["rng"] = rng_state(device)
+            checkpoint.advance(state, fold=fold)
+        if smoke:
+            break
+    return completed
 
 
 def main():
     tag, target, wl = sys.argv[1:4]
-    t_start = time.time()
+    checkpoint_dir = os.environ.get("CNN_CKPT_DIR")
+    if checkpoint_dir and SMOKE:
+        raise ValueError("CNN_SMOKE only runs one fold. Use the five-fold pilot for resume checks.")
+    context = Checkpoint(checkpoint_dir) if checkpoint_dir else nullcontext()
+    with context as checkpoint:
+        try:
+            run(tag, target, wl, checkpoint)
+        except PauseRequested:
+            return 99
+    return 0
+
+
+def run(tag, target, wl, checkpoint):
+    t_start = time.monotonic()
     with initialize_config_dir(config_dir=CFG_DIR, version_base=None):
         cfg = compose(config_name="main-config", overrides=[
             f"training.target_label={target}",
@@ -125,46 +234,60 @@ def main():
             f"window_extraction.windows_local_dir={WINDIR}",
             "tracking.mode=disabled"])
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    torch.manual_seed(SEED); np.random.seed(SEED)
+    torch.manual_seed(SEED)
+    np.random.seed(SEED)
     p(tag, "RUN", target=target, wl=wl, device=device, torch=torch.__version__, seed=SEED)
 
     from protection_eval.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
     from gridwaveforms.windows_helper import load_windows_and_labels
     windows, labels, ri = load_windows_and_labels(cfg)
-    if ri is not None:
-        windows = write_filtered_memmap(windows, ri)
-    sample_ids, y, labels = get_sample_ids_and_fault_targets(labels, cfg)
+    sample_ids, y, _ = get_sample_ids_and_fault_targets(labels, cfg)
     sample_ids = np.asarray(sample_ids)
     y = np.asarray(y)
-    task = "clf" if target == "event_type" else "reg"
-    N, L, F = windows.shape
-    p(tag, "DATA", N=N, L=L, F=F, task=task)
+    if checkpoint:
+        source = Path(windows.filename).resolve()
+        source_stat = source.stat()
+        checkpoint.identity = {
+            "version": 1, "tag": tag, "seed": SEED, "device": device,
+            "torch": str(torch.__version__), "sklearn": sklearn_version,
+            "threads": torch.get_num_threads(),
+            "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
+            "config": OmegaConf.to_container(cfg, resolve=True),
+            "windows": [str(source), source_stat.st_size, source_stat.st_mtime_ns],
+            "groups": array_digest(sample_ids), "labels": array_digest(y),
+            "rows": array_digest(ri) if ri is not None else None,
+        }
+        result = checkpoint.read_result()
+        if result is not None:
+            checkpoint.cleanup()
+            print(result["summary"], flush=True)
+            return
+    scratch = nullcontext(checkpoint.directory) if checkpoint else TemporaryDirectory()
+    with scratch as work:
+        if ri is not None:
+            windows = write_filtered_memmap(windows, ri, str(Path(work) / "filtered.raw"))
+        task = "clf" if target == "event_type" else "reg"
+        N, L, F = windows.shape
+        p(tag, "DATA", N=N, L=L, F=F, task=task)
 
-    gkf = GroupKFold(n_splits=int(cfg.training.n_splits))
-    scores = []
-    for fold, (tr, te) in enumerate(gkf.split(np.zeros(N), y, groups=sample_ids), 1):
-        if SMOKE:
-            tr, te = tr[:3000], te[:800]
-        sc = StandardScaler(copy=False)
-        Xtr = scale_reshape(windows, tr, sc, L, F, fit=True)
-        Xte = scale_reshape(windows, te, sc, L, F, fit=False)
-        yv = y.astype(np.int64) if task == "clf" else y.astype(np.float32)
-        pred, ep = train_fold(Xtr, yv[tr], Xte, task, sample_ids[tr], device)
-        if task == "clf":
-            s = float(f1_score(yv[te], pred, average="macro", zero_division=0))
-        else:
-            s = float(mean_absolute_error(yv[te], pred))
-        scores.append(s)
-        p(tag, "FOLD", fold=fold, epochs=ep, score=round(s, 4))
-        del Xtr, Xte
-        if SMOKE:
-            break
-    scores = np.array(scores)
+        n_splits = int(cfg.training.n_splits)
+        completed = run_folds(tag, windows, y, sample_ids, task, device, n_splits,
+                              3 if SMOKE else 50, checkpoint, smoke=SMOKE)
+
+    scores = np.array([row["score"] for row in completed])
     name = "macroF1" if task == "clf" else "MAE"
-    log(f"[{tag}] {target} cnn1d W={wl} {name} mean={scores.mean():.4f} std={scores.std():.4f} "
-        f"per_fold={[round(float(x), 4) for x in scores]} device={device} ({time.time()-t_start:.0f}s)")
-    p(tag, "DONE", total_s=round(time.time() - t_start))
+    summary = (f"[{tag}] {target} cnn1d W={wl} {name} mean={scores.mean():.4f} std={scores.std():.4f} "
+               f"per_fold={[round(float(x), 4) for x in scores]} device={device} "
+               f"({time.monotonic()-t_start:.0f}s)")
+    if checkpoint:
+        if [row["fold"] for row in completed] != list(range(1, n_splits + 1)):
+            raise RuntimeError("Cannot publish incomplete CNN fold results")
+        checkpoint.publish(summary, completed)
+        print(summary, flush=True)
+    else:
+        log(summary)
+    p(tag, "DONE", total_s=round(time.monotonic() - t_start))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
