@@ -140,6 +140,10 @@ The paper's experiment families and their entry points:
 
 ## Reproducing the paper numbers
 
+The [20 ms MLP reproduction recipe](runs/README.md#reproduce-the-20-ms-mlp-cell-from-protect-90)
+starts from the original PROTECT-90 ZIP and CSV. It verifies the paper inputs, runs the
+five episode-grouped folds, and compares the scores with the archived result.
+
 `runs/` holds the exact scripts that regenerate the reported numbers under the pinned environment, plus the
 SLURM drivers that launched them and the committed console logs. Each harness appends a tagged one-line metric
 to a file under `reports/runs/`; the dashboard reads those files.

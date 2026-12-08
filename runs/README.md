@@ -6,9 +6,65 @@ per-fold train-only `StandardScaler`. They are committed as **provenance**: ever
 traced from the metric-computing line in these files to the output file under `reports/runs/` that the value
 was read from.
 
-> These scripts ran on the FAU HPC cluster and contain **hardcoded absolute paths** (`/path/to/scratch/...`,
-> `/path/to/repos/protection-eval-framework/config`). They are recorded as-run, not as a portable
-> CLI — adapt `CFG_DIR` / `WINDIR` / `RUN_OUT` (below) for another environment.
+The historical cluster harnesses use the path placeholders listed below. The 20 ms
+reproduction command accepts explicit paths from a fresh checkout.
+
+## Reproduce the 20 ms MLP cell from PROTECT-90
+
+Install the framework under Linux with Python 3.12.4 and the
+[paper's dependency lock](../requirements-lock.txt):
+
+```sh
+python -m pip install -c requirements-lock.txt -e .
+```
+
+Download the original waveform ZIP and scenario CSV from
+[PROTECT-90 v1.0.0 on Zenodo](https://zenodo.org/records/21109169). Keep both files
+in one directory and choose a separate work directory. The ZIP is about 12 GB
+and the 20 ms waveform is about 6.4 GB. Allow additional space for extracted
+episodes and intermediate batches.
+
+```sh
+DATA=/absolute/path/to/PROTECT-90-downloads
+WORK=/absolute/path/to/reference-20ms-work
+python runs/harnesses/reproduce_reference_20ms.py build --data-dir "$DATA" --work-dir "$WORK"
+python runs/harnesses/reproduce_reference_20ms.py verify --work-dir "$WORK"
+python runs/harnesses/reproduce_reference_20ms.py run --work-dir "$WORK" --threads 32
+```
+
+Request 32 CPUs for the reference run and run these commands on a compute
+node. The archived 20 ms MLP run took about 45 minutes in that environment.
+The verification run matched all five archived fold scores to four decimals
+with 32 threads and both OpenBLAS libraries using the Haswell kernel.
+
+Fold scores can differ with the thread count, OpenBLAS kernel, and numerical
+environment even when the input digests match. On another node, forcing the
+Haswell kernel reproduced the first fold. Portability across all five folds
+under that setting remains unverified. The run records the numerical stack
+and actual thread pools in `run.json`.
+
+The build uses 20 ms sliding windows, a 5 ms stride, the legacy alignment, and
+an inclusive crop based on recorded timestamps 80 ms before and after the
+event. It verifies the complete waveform, label, and fold digests in
+[`reference_20ms_mlp.json`](../config/paper/reference_20ms_mlp.json).
+The label digest uses those columns in their listed order followed by
+`fault_class`, preserving waveform row order. The fold digest uses
+`sample_id,fold` sorted by `sample_id`. Both use UTF-8 CSV with a header, LF
+line endings, and no index column. The label CSV uses `%.17g` for floats.
+
+The MLP evaluates all 261,638 windows, including 27,066 fault-inception
+windows. Each episode belongs to one test fold and each scaler is fitted on
+that fold's training windows. The run writes `episode_folds.csv`,
+`oof_predictions.parquet`, `scores.json`, and `run.json` in `$WORK/run`.
+It compares all five macro-F1 scores, the mean, and population standard
+deviation with the [archived log](../reports/runs/repro_fc.txt). The expected
+paper cell is **0.991 ± 0.001**. A successful comparison writes
+`comparison.json`. To verify saved predictions and scores again, rerun
+`verify` with that work directory.
+
+The [table generator](../paper/tables/table_reference_20ms.py) formats the
+archived reports. Use the workflow above to recompute the 20 ms MLP result
+from the release files.
 
 ## Layout
 - `harnesses/` — the Python that loads windows, runs the pinned CV pipeline, computes the metric, and appends a
