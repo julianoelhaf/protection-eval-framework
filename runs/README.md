@@ -29,13 +29,19 @@ DATA=/absolute/path/to/PROTECT-90-downloads
 WORK=/absolute/path/to/reference-20ms-work
 python runs/harnesses/reproduce_reference_20ms.py build --data-dir "$DATA" --work-dir "$WORK"
 python runs/harnesses/reproduce_reference_20ms.py verify --work-dir "$WORK"
-python runs/harnesses/reproduce_reference_20ms.py run --work-dir "$WORK" --threads 8
+python runs/harnesses/reproduce_reference_20ms.py run --work-dir "$WORK" --threads 32
 ```
 
-Set `--threads` to the CPUs available to the job. The original Slurm driver
-requested 32 CPU threads, and the archived 20 ms MLP run took about 45 minutes
-in that environment. The reproduced run records the numerical stack and
-actual thread pools. On a cluster, run these commands on a compute node.
+Request 32 CPUs for the reference run and run these commands on a compute
+node. The archived 20 ms MLP run took about 45 minutes in that environment.
+The verification run matched all five archived fold scores to four decimals
+with 32 threads and both OpenBLAS libraries using the Haswell kernel.
+
+Fold scores can differ with the thread count, OpenBLAS kernel, and numerical
+environment even when the input digests match. On another node, forcing the
+Haswell kernel reproduced the first fold. Portability across all five folds
+under that setting remains unverified. The run records the numerical stack
+and actual thread pools in `run.json`.
 
 The build uses 20 ms sliding windows, a 5 ms stride, the legacy alignment, and
 an inclusive crop based on recorded timestamps 80 ms before and after the
