@@ -129,15 +129,17 @@ mean absolute error in percent of line length. See the [paper](https://arxiv.org
 
 Install the framework as described in the main README and prepare GridWaveforms
 partitions for the desired window lengths using the [GridWaveforms guide](https://github.com/julianoelhaf/GridWaveforms/blob/c20d6a3b56666690f7880e6a5a3c3097bc0349e3/docs/guide.md#prepare-a-protect-90-partition). For example, the 20 ms reference build
-above creates the corresponding partition. Point `WINDOWS` at the directory containing
+above creates a recorded-timestamp partition. Pass `--crop-boundary recorded_timestamps`
+when using that build. The default `fitted_grid` selects the standard GridWaveforms
+partition. Point `WINDOWS` at the directory containing
 the `X_*.raw` and `y_*.parquet` files. Then run one model and window length:
 
 ```bash
 WINDOWS=/absolute/path/to/windows
 python runs/harnesses/controlled_comparison.py --task classification \
-  --model mlp_classifier --window-ms 20 --windows "$WINDOWS"
+  --model mlp_classifier --window-ms 20 --windows "$WINDOWS" --crop-boundary recorded_timestamps
 python runs/harnesses/controlled_comparison.py --task localization \
-  --model mlp_regressor --window-ms 20 --windows "$WINDOWS"
+  --model mlp_regressor --window-ms 20 --windows "$WINDOWS" --crop-boundary recorded_timestamps
 ```
 
 Run `python runs/harnesses/controlled_comparison.py --help` for the interface.
