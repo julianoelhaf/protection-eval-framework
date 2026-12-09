@@ -118,3 +118,31 @@ per-fold `FOLD` (train/test sizes, scaler/fit/predict seconds, per-fold metric) 
 _Note:_ the **initial** campaign (`run_fc`, `b4`, `obs`) ran on the earlier lean harnesses, so its committed
 logs show data-loading + the aggregate only; the lifecycle logging above applies to all subsequent runs
 (the Phase-2 stride / FL-50 ms-ablation / diagnostics harnesses and any re-runs).
+
+## Controlled comparison of fault classification and localization
+
+The controlled-comparison study evaluates classical and neural-network models on
+PROTECT-90 windows at 10, 20, 30, 40, and 50 ms. The profile uses five
+episode-grouped folds, a 5 ms stride, and training-fold-only scaling. Classification
+uses the fault class target. Localization uses fault-inception windows and reports
+mean absolute error in percent of line length. See the [paper](https://arxiv.org/abs/2510.00831v2).
+
+Install the framework as described in the main README and prepare GridWaveforms
+partitions for the desired window lengths using the [GridWaveforms guide](https://github.com/julianoelhaf/GridWaveforms/blob/c20d6a3b56666690f7880e6a5a3c3097bc0349e3/docs/guide.md#prepare-a-protect-90-partition). For example, the 20 ms reference build
+above creates the corresponding partition. Point `WINDOWS` at the directory containing
+the `X_*.raw` and `y_*.parquet` files. Then run one model and window length:
+
+```bash
+WINDOWS=/absolute/path/to/windows
+python runs/harnesses/controlled_comparison.py --task classification \
+  --model mlp_classifier --window-ms 20 --windows "$WINDOWS"
+python runs/harnesses/controlled_comparison.py --task localization \
+  --model mlp_regressor --window-ms 20 --windows "$WINDOWS"
+```
+
+Run `python runs/harnesses/controlled_comparison.py --help` for the interface.
+The script lists the supported paper model names in `MODELS` and invokes the standard
+framework training entry point with tracking disabled. Predictions and evaluation
+outputs are written under `outputs/` in the current directory. The profile makes the
+study methods available using the current public data and framework. Numerical
+results can vary with data preparation, library versions, and numerical environment.

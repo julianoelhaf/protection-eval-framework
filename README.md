@@ -126,6 +126,9 @@ Experiment tracking (Weights & Biases) is optional — set `tracking.mode=disabl
 
 ## Experiments
 
+The [controlled-comparison study profile](runs/README.md#controlled-comparison-of-fault-classification-and-localization)
+provides runnable classification and localization model configurations.
+
 The paper's experiment families and their entry points:
 
 | Family | Entry point | Notes |
