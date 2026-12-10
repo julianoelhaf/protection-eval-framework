@@ -15,7 +15,7 @@ under one standardized protocol — identical sensing, decision horizons of 10�
 cross-validation. Every reported number is regenerated under a pinned environment and traced end-to-end to the
 committed evidence under `reports/`.
 
-> The importable Python package is **`fcl_psp`**; the repository directory is `protection-eval-framework`.
+> The importable Python package is **`protection_eval`**; the repository directory is `protection-eval-framework`.
 
 ---
 
@@ -39,7 +39,7 @@ committed evidence under `reports/`.
 
 | Path | Contents |
 |------|----------|
-| `src/fcl_psp/` | The Python package: `models/` (core pipeline, runtime, perturbation eval, posthoc), `baselines/` (conventional protection baselines), `perturbation/` (measurement-fidelity operators), `evaluation/` (exports, diagnostics). |
+| `src/protection_eval/` | The Python package: `models/` (core pipeline, runtime, perturbation eval, posthoc), `baselines/` (conventional protection baselines), `perturbation/` (measurement-fidelity operators), `evaluation/` (exports, diagnostics). |
 | `config/` | Hydra config tree (`main-config.yaml` + groups: `dataset`, `model`, `training`, `window_extraction`, `tracking`, `ablation`, `baseline`, `perturbation`, `data_sparsity`). |
 | `runs/` | Regeneration harnesses (`harnesses/`) and the SLURM launchers + job lists that invoked them (`drivers/`). See [`runs/README.md`](runs/README.md). |
 | `reports/` | Committed provenance artifacts backing every reported number: `runs/*.txt`, `baselines/*/cv_summary.json`, `perturbation/*/perturbation_summary.csv`, `moment/`. |
@@ -106,13 +106,13 @@ For the same build on SLURM, submit `runs/drivers/run_build10.sbatch` from the f
 
 ```bash
 # Fault classification (11-class event type, macro-F1)
-python src/fcl_psp/models/run_model.py \
+python -m protection_eval.models.run_model \
     training.target_label=event_type \
     model.model_name=mlp_classifier \
     window_extraction.window_length=0.020
 
 # Fault localization (normalized line position, MAE %line)
-python src/fcl_psp/models/run_model.py \
+python -m protection_eval.models.run_model \
     training.target_label=y_fault_location \
     model.model_name=mlp_regressor \
     window_extraction.window_length=0.050
@@ -133,10 +133,10 @@ The paper's experiment families and their entry points:
 
 | Family | Entry point | Notes |
 |--------|-------------|-------|
-| Core benchmark (FC / FL, timing horizons) | `src/fcl_psp/models/run_model.py` | The standardized pipeline; overrides select task/model/window. |
-| Conventional protection baselines | `src/fcl_psp/baselines/run_conventional_baselines.py` | `+baseline.task={fc\|fl_two_ended\|fl_one_ended}`; raw volts/amps, no scaler. |
-| Measurement-fidelity degradation | `src/fcl_psp/models/run_perturbation_eval.py` | Clean per-fold models trained once, evaluated on perturbed test folds (noise / CT saturation / jitter); baseline analogue in `run_baseline_perturbation.py`. |
-| Runtime profiling | `src/fcl_psp/models/run_model_runtime.py` | Train/inference timing (machine-relative). |
+| Core benchmark (FC / FL, timing horizons) | `src/protection_eval/models/run_model.py` | The standardized pipeline; overrides select task/model/window. |
+| Conventional protection baselines | `src/protection_eval/baselines/run_conventional_baselines.py` | `+baseline.task={fc\|fl_two_ended\|fl_one_ended}`; raw volts/amps, no scaler. |
+| Measurement-fidelity degradation | `src/protection_eval/models/run_perturbation_eval.py` | Clean per-fold models trained once, evaluated on perturbed test folds (noise / CT saturation / jitter); baseline analogue in `run_baseline_perturbation.py`. |
+| Runtime profiling | `src/protection_eval/models/run_model_runtime.py` | Train/inference timing (machine-relative). |
 | Reduced observability, generalization, 1D-CNN, MOMENT-1-large | `runs/harnesses/*` | See below. |
 
 ---
@@ -200,7 +200,7 @@ All configuration is [Hydra](https://hydra.cc); the root is
 
 **Target labels:** `event_type` (FC, macro-F1), `y_fault_present` (binary detection), `y_fault_location`
 (FL, MAE), `y_fault_line` (line ID). The full model registry (classifier/regressor families) is in
-[`src/fcl_psp/models/model_utils.py`](src/fcl_psp/models/model_utils.py).
+[`src/protection_eval/models/model_utils.py`](src/protection_eval/models/model_utils.py).
 
 ---
 
@@ -233,7 +233,7 @@ Site-specific absolute paths were replaced with placeholders throughout — chie
 `/path/to/datasets`, `/path/to/scratch`, `/path/to/repos/` and `/path/to/conda`, plus
 `/path/to/hf_cache` in the MOMENT drivers. They appear in `config/`, in the job scripts under
 `hpc/` and `runs/drivers/`, and in the copy-pasteable usage examples in the `runs/harnesses/`
-and `src/fcl_psp/` module docstrings; point them at your own data root, scratch space, checkout
+and `src/protection_eval/` module docstrings; point them at your own data root, scratch space, checkout
 and environment before running anything.
 
 ---
@@ -288,3 +288,13 @@ Julian Oelhaf — [julian.oelhaf@fau.de](mailto:julian.oelhaf@fau.de) ·
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Migrating from the earlier package name
+
+The Python package is now `protection_eval` and the distribution is
+`protection-eval-framework`. Update imports from `fcl_psp` to `protection_eval`
+(including imports in notebooks and scripts), uninstall the old distribution, and
+reinstall this checkout. This is a breaking change: no old-name alias is provided.
+Archived reports remain unchanged, including any historical package names they record.
+The commands above use the checkout's configuration tree and are intended to be run
+from an editable installation of this repository.

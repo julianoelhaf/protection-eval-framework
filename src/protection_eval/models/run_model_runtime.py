@@ -28,8 +28,8 @@ from sklearn.metrics import (
 from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 
-from fcl_psp.models import data_sparsity
-from fcl_psp.models.cv_reporting import (
+from protection_eval.models import data_sparsity
+from protection_eval.models.cv_reporting import (
     cv_metric_spec,
     log_cv_summary,
     log_dataset_overview,
@@ -37,10 +37,10 @@ from fcl_psp.models.cv_reporting import (
     select_best_fold,
     validate_cv_results,
 )
-from fcl_psp.models.model_utils import create_model_from_name, get_task_type
-from fcl_psp.models.posthoc_analysis import get_run_out_dir, save_offline_outputs
-from fcl_psp.models.posthoc_runner import run_posthoc_from_oof
-from fcl_psp.models.wand_utils import wandb_log_dataset_params, wandb_log_model_params
+from protection_eval.models.model_utils import create_model_from_name, get_task_type
+from protection_eval.models.posthoc_analysis import get_run_out_dir, save_offline_outputs
+from protection_eval.models.posthoc_runner import run_posthoc_from_oof
+from protection_eval.models.wand_utils import wandb_log_dataset_params, wandb_log_model_params
 
 # ---- Pick which label columns you want to carry into OOF ----
 OOF_LABEL_COLS = [

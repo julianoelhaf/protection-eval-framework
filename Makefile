@@ -2,7 +2,7 @@
 # GLOBALS                                                                       #
 #################################################################################
 
-PROJECT_NAME = fcl_psp
+PROJECT_NAME = protection_eval
 PYTHON_VERSION = 3.12.4
 PYTHON_INTERPRETER = python
 SRC = src

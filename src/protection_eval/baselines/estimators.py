@@ -26,12 +26,12 @@ import pandas as pd
 from gridwaveforms.constants import FAULT_LABEL_TO_ID
 from sklearn.metrics import f1_score
 
-from fcl_psp.baselines.algorithms.fault_location import locate_two_ended
-from fcl_psp.baselines.algorithms.single_ended import single_ended_reactance
-from fcl_psp.baselines.data.line_registry import LineRegistry
-from fcl_psp.baselines.dsp.phasor import fundamental_phasors
-from fcl_psp.baselines.dsp.relay_features import relay_features
-from fcl_psp.baselines.prefault import episode_baselines
+from protection_eval.baselines.algorithms.fault_location import locate_two_ended
+from protection_eval.baselines.algorithms.single_ended import single_ended_reactance
+from protection_eval.baselines.data.line_registry import LineRegistry
+from protection_eval.baselines.dsp.phasor import fundamental_phasors
+from protection_eval.baselines.dsp.relay_features import relay_features
+from protection_eval.baselines.prefault import episode_baselines
 
 _EPS = 1e-6
 _NO_FAULT_ID = FAULT_LABEL_TO_ID["no_fault"]

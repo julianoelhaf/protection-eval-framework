@@ -17,7 +17,7 @@ from typing import Dict, List
 import numpy as np
 import pandas as pd
 
-from fcl_psp.baselines.dsp.relay_features import relay_features
+from protection_eval.baselines.dsp.relay_features import relay_features
 
 
 def episode_baselines(

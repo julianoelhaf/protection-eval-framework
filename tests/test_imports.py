@@ -1,7 +1,7 @@
-"""Import smoke test for the whole ``fcl_psp`` package.
+"""Import smoke test for the whole ``protection_eval`` package.
 
 Walks every submodule and imports it. Catches breakage such as stale imports
-(e.g. the historical ``dl_psp`` -> ``fcl_psp`` rename) and packaging regressions
+(e.g. the historical ``dl_psp`` -> ``protection_eval`` rename) and packaging regressions
 that would otherwise only surface at runtime.
 """
 
@@ -10,13 +10,13 @@ import pkgutil
 
 import pytest
 
-import fcl_psp
+import protection_eval
 
-MODULES = sorted(info.name for info in pkgutil.walk_packages(fcl_psp.__path__, prefix="fcl_psp."))
+MODULES = sorted(info.name for info in pkgutil.walk_packages(protection_eval.__path__, prefix="protection_eval."))
 
 
 def test_package_has_submodules():
-    assert MODULES, "no submodules discovered under fcl_psp"
+    assert MODULES, "no submodules discovered under protection_eval"
 
 
 @pytest.mark.parametrize("module_name", MODULES)

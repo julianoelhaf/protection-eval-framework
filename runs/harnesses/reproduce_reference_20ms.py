@@ -24,9 +24,9 @@ import pandas as pd
 from sklearn.metrics import f1_score
 from threadpoolctl import threadpool_info, threadpool_limits
 
-from fcl_psp.models.model_utils import create_model_from_name
-from fcl_psp.models.reference_cv import grouped_splits, predict_folds
-from fcl_psp.models.run_model import get_sample_ids_and_fault_targets
+from protection_eval.models.model_utils import create_model_from_name
+from protection_eval.models.reference_cv import grouped_splits, predict_folds
+from protection_eval.models.run_model import get_sample_ids_and_fault_targets
 
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "config/paper/reference_20ms_mlp.json"

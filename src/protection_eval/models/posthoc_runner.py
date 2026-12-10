@@ -1,4 +1,4 @@
-# fcl_psp/models/posthoc_runner.py
+# protection_eval/models/posthoc_runner.py
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from typing import Literal
 
 import pandas as pd
 
-from fcl_psp.models.posthoc_analysis import run_posthoc_analysis
-from fcl_psp.models.selection_metrics import log_classification_selection_metrics
+from protection_eval.models.posthoc_analysis import run_posthoc_analysis
+from protection_eval.models.selection_metrics import log_classification_selection_metrics
 
 TaskType = Literal["binary", "multiclass", "regression"]
 

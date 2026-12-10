@@ -8,7 +8,7 @@
 #SBATCH --time=08:00:00
 #SBATCH --output=/path/to/scratch/cnn_logs/cnn_%a.out
 # 1D-CNN baseline, one array task per (task,window). Runs the REPO harness copy
-# (so CFG_DIR resolves via __file__) in the py_dl conda env, with fcl_psp on
+# (so CFG_DIR resolves via __file__) in the py_dl conda env, with protection_eval on
 # PYTHONPATH + the wandb/tabulate shims. GPU requested; the harness logs device=.
 set -f
 LINE=$(sed -n "${SLURM_ARRAY_TASK_ID}p" /path/to/scratch/cnn_joblist.txt)

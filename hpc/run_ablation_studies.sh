@@ -13,7 +13,7 @@ echo "Running on $(hostname) | Job ID: $SLURM_JOB_ID | Start: $(date)"
 echo "TMPDIR: ${TMPDIR:-UNSET!}"
 
 module load python/3.12-conda
-conda activate fcl_psp
+conda activate protection_eval
 
 
 # -----------------------------------------
@@ -197,7 +197,7 @@ for W in "${WINDOW_LENGTHS[@]}"; do
   echo "Window length: ${W} s (Hydra: ${W_FLOAT})" MODEL_NAME="${MODEL_NAME}" ABLATION_PARAM="${ABLATION_PARAM}"
   echo "=========================================================================="
 
-  python src/fcl_psp/models/run_model.py \
+  python src/protection_eval/models/run_model.py \
     "${HYDRA_FLAGS[@]}" \
     dataset.topology="$TOPOLOGY" \
     dataset="$TOPOLOGY_CONFIG" \

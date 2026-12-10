@@ -23,7 +23,7 @@ def load(target, w):
             "tracking.mode=disabled",
             f"training.target_label={target}",
             f"window_extraction.window_length={w}"])
-    from fcl_psp.models.run_model import get_sample_ids_and_fault_targets
+    from protection_eval.models.run_model import get_sample_ids_and_fault_targets
     from gridwaveforms.windows_helper import load_windows_and_labels
     _, labels, ri = load_windows_and_labels(cfg)
     sids, y, labels = get_sample_ids_and_fault_targets(labels, cfg)

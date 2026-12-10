@@ -2,7 +2,7 @@
 
 Dataset-free: synthetic numpy arrays with known ground truth, mirroring the style of
 ``tests/test_relay_features.py``. These tests must NOT require ``momentfm``, ``torch`` or a GPU --
-they exercise only the pure helpers in ``fcl_psp.models.moment_cv_utils`` and the aggregator, so
+they exercise only the pure helpers in ``protection_eval.models.moment_cv_utils`` and the aggregator, so
 they run in the light ``.venv`` (numpy + scikit-learn only).
 """
 
@@ -13,7 +13,7 @@ import re
 import numpy as np
 import pytest
 
-from fcl_psp.models.moment_cv_utils import (
+from protection_eval.models.moment_cv_utils import (
     fit_flat_window_scaler,
     fit_probe,
     make_folds,

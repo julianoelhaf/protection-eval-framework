@@ -7,7 +7,7 @@
 #SBATCH --output=./hpc/hpc_logs/%x/%x-%A_%a-on-%N.out
 
 module load python/3.12-conda
-conda activate fcl_psp
+conda activate protection_eval
 
 TOPOLOGY="hv_double_line_90kv"
 TARGET_LABEL="y_fault_location"
@@ -132,7 +132,7 @@ for spec in "${RUNS[@]}"; do
   echo "Model=${MODEL_NAME} | W=${W_FLOAT}"
   echo "=================================================="
 
-  python src/fcl_psp/models/run_model.py --multirun \
+  python src/protection_eval/models/run_model.py --multirun \
     dataset.topology="$TOPOLOGY" \
     dataset="$TOPOLOGY_CONFIG" \
     model.model_name="$MODEL_NAME" \

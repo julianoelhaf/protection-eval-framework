@@ -1,4 +1,4 @@
-"""Unit tests for ``fcl_psp.models.selection_metrics``.
+"""Unit tests for ``protection_eval.models.selection_metrics``.
 
 The function under test mixes metric computation with W&B logging, so we stub out
 ``wandb.log``/``wandb.summary`` and assert on the returned dict. Covers the perfect
@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 from gridwaveforms.constants import FAULT_ID_TO_LABEL
 
-import fcl_psp.models.selection_metrics as sm
+import protection_eval.models.selection_metrics as sm
 
 
 @pytest.fixture(autouse=True)

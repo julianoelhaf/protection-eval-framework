@@ -244,8 +244,8 @@ def main():
     p(tag, "RUN", target=target, wl=wl, outer_fold=outer_fold, device=device, gpu=gpu_name,
       model=MODEL_ID, d_model=d_model, d_in=48 * d_model, seed=SEED, mode=("smoke" if SMOKE else "full"))
 
-    from fcl_psp.models.run_model import get_sample_ids_and_fault_targets
-    from fcl_psp.models.moment_cv_utils import make_folds, fit_flat_window_scaler, probe_sklearn
+    from protection_eval.models.run_model import get_sample_ids_and_fault_targets
+    from protection_eval.models.moment_cv_utils import make_folds, fit_flat_window_scaler, probe_sklearn
     from gridwaveforms.windows_helper import load_windows_and_labels
     windows, labels, ri = load_windows_and_labels(cfg)
     # RACE-SAFE fault-only handling. Previously this wrote a filtered copy via

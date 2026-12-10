@@ -13,7 +13,7 @@ echo "Running on $(hostname) | Job ID: $SLURM_JOB_ID | Start: $(date)"
 echo "TMPDIR: ${TMPDIR:-UNSET!}"
 
 module load python/3.12-conda
-conda activate fcl_psp
+conda activate protection_eval
 
 # -----------------------------------------
 # Configuration (defaults; allow sbatch --export overrides)
@@ -126,7 +126,7 @@ for W in "${WINDOW_LENGTHS[@]}"; do
       echo "Window length: ${W} s (Hydra: ${W_FLOAT}), Model: ${MODEL_NAME}", "Step length: ${step_length_seconds} s (Hydra: ${S_FLOAT})"
       echo "==================================================================================================================================="
       
-      python src/fcl_psp/models/run_model.py --multirun \
+      python src/protection_eval/models/run_model.py --multirun \
         dataset.topology="$TOPOLOGY" \
         dataset="$TOPOLOGY_CONFIG" \
         model.model_name="$MODEL_NAME" \

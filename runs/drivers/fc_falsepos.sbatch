@@ -8,7 +8,7 @@
 #SBATCH --time=04:00:00
 #SBATCH --output=/path/to/repos/protection-eval-framework/runs/logs/security/fc_falsepos_%j.out
 # Real no-fault false-positive / nuisance-trip rate for the FC task (PROTECT-90).
-# One 5-fold sklearn-MLP CPU run of the *committed* pipeline (fcl_psp.models.run_model),
+# One 5-fold sklearn-MLP CPU run of the *committed* pipeline (protection_eval.models.run_model),
 # reference FC config: event_type / mlp_classifier / window 0.020 s (the paper CM figure).
 # run_model.main() ALWAYS calls save_offline_outputs() -> persists per-window OOF
 # predictions (y_true, y_pred, status, fold) to oof_predictions.parquet; no flag needed.
@@ -26,7 +26,7 @@ PY=$REPO/.venv/bin/python
 mkdir -p "$OUTROOT"
 cd "$REPO"
 COMMIT=$(git rev-parse HEAD)
-CMD="python -m fcl_psp.models.run_model training.target_label=event_type model.model_name=mlp_classifier window_extraction.window_length=0.020 window_extraction.windows_local_dir=$WINDIR tracking.mode=disabled hydra.run.dir=$OUTROOT/hydra hydra.job.chdir=true"
+CMD="python -m protection_eval.models.run_model training.target_label=event_type model.model_name=mlp_classifier window_extraction.window_length=0.020 window_extraction.windows_local_dir=$WINDIR tracking.mode=disabled hydra.run.dir=$OUTROOT/hydra hydra.job.chdir=true"
 
 echo "START fc_falsepos job=$SLURM_JOB_ID host=$(hostname) $(date)"
 echo "COMMIT=$COMMIT"
@@ -34,7 +34,7 @@ echo "OUTROOT=$OUTROOT"
 echo "CMD=$CMD"
 
 # --- Step 1: train + persist per-window OOF predictions (y_pred + status) ---
-"$PY" -m fcl_psp.models.run_model \
+"$PY" -m protection_eval.models.run_model \
   training.target_label=event_type \
   model.model_name=mlp_classifier \
   window_extraction.window_length=0.020 \

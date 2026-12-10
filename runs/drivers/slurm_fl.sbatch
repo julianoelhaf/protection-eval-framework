@@ -29,7 +29,7 @@ done
 for wl in 0.020 0.050; do
   for mdl in hist_gradient_boosting_regressor mlp_regressor; do
     echo "PERT FL $mdl W=$wl $(date)"
-    "$PY" "$REPO/src/fcl_psp/models/run_perturbation_eval.py" \
+    "$PY" "$REPO/src/protection_eval/models/run_perturbation_eval.py" \
       training.target_label=y_fault_location model.model_name="$mdl" \
       window_extraction.window_length="$wl" \
       hydra.run.dir="$WORK/h_pfl_${mdl}_${wl//./p}" $COMMON || echo "FAIL pert $mdl $wl"

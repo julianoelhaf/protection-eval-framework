@@ -1,4 +1,4 @@
-"""Unit tests for ``fcl_psp.models.run_model.select_relay_features``.
+"""Unit tests for ``protection_eval.models.run_model.select_relay_features``.
 
 Operates on synthetic ``(N, L, F)`` arrays. The function is duck-typed on the
 config object, so a lightweight ``SimpleNamespace`` stands in for ``MainConfig``.
@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from fcl_psp.models.run_model import select_relay_features
+from protection_eval.models.run_model import select_relay_features
 
 N, L, N_RELAYS, FEAT_PER_RELAY = 4, 10, 8, 3
 F = N_RELAYS * FEAT_PER_RELAY

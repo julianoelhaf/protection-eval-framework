@@ -12,6 +12,6 @@ IFS='|' read -r TASK TGT WL <<< "$LINE"
 export OMP_NUM_THREADS=8
 cd /path/to/repos/protection-eval-framework
 echo "BLP task=$TASK target=$TGT wl=$WL $(date)"
-.venv/bin/python -m fcl_psp.baselines.run_baseline_perturbation \
+.venv/bin/python -m protection_eval.baselines.run_baseline_perturbation \
   window_extraction.windows_local_dir=/path/to/datasets/PROTECT-90/windows/PROTECT-90 \
   tracking.mode=disabled +baseline.task="$TASK" training.target_label="$TGT" window_extraction.window_length="$WL"

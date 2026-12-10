@@ -75,7 +75,7 @@ def test_grouped_model_command(tmp_path, training_partition, target, model):
 
     run_command(
         [
-            "-m", "fcl_psp.models.run_model",
+            "-m", "protection_eval.models.run_model",
             "dataset.topology=hv_double_line_90kv",
             f"dataset.dataset_directory={tmp_path}",
             f"window_extraction.windows_local_dir={partition}",

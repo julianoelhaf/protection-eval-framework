@@ -19,7 +19,7 @@ COMMON="window_extraction.windows_local_dir=$WINDIR tracking.mode=disabled hydra
 for wl in 0.020 0.050; do
   for mdl in hist_gradient_boosting_classifier mlp_classifier; do
     echo "PERT FC $mdl W=$wl $(date)"
-    "$PY" "$REPO/src/fcl_psp/models/run_perturbation_eval.py" \
+    "$PY" "$REPO/src/protection_eval/models/run_perturbation_eval.py" \
       training.target_label=event_type model.model_name="$mdl" \
       window_extraction.window_length="$wl" \
       hydra.run.dir="$WORK/h_pfc2_${mdl}_${wl//./p}" $COMMON || echo "FAIL pert fc $mdl $wl"
