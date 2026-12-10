@@ -63,8 +63,8 @@ def main():
     p(tag, "ENV", sklearn=sklearn.__version__, python=sys.version.split()[0],
       seed=int(cfg.training.random_state), n_splits=int(cfg.training.n_splits))
 
-    from fcl_psp.models.model_utils import create_model_from_name, get_task_type
-    from fcl_psp.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
+    from protection_eval.models.model_utils import create_model_from_name, get_task_type
+    from protection_eval.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
     from gridwaveforms.windows_helper import load_windows_and_labels
 
     p(tag, "LOAD", windir=WINDIR)

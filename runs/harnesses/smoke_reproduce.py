@@ -7,13 +7,14 @@ Window dir from $WINDIR. Run one (target, model, wl) per invocation.
 import os
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 from hydra import compose, initialize_config_dir
 from sklearn.metrics import f1_score, mean_absolute_error
-from fcl_psp.models.reference_cv import grouped_splits, predict_folds
+from protection_eval.models.reference_cv import grouped_splits, predict_folds
 
-CFG_DIR = "/path/to/repos/protection-eval-framework/config"
+CFG_DIR = os.environ.get("FRAMEWORK_CONFIG_DIR", str(Path(__file__).resolve().parents[2] / "config"))
 WINDIR = os.environ.get("WINDIR", "/path/to/scratch/win_fl")
 RESULTS = os.environ.get("REPRO_OUT", "/path/to/scratch/repro_results.txt")
 
@@ -36,8 +37,8 @@ def run(target, model_name, wl):
                 "tracking.mode=disabled",
             ],
         )
-    from fcl_psp.models.model_utils import create_model_from_name, get_task_type
-    from fcl_psp.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
+    from protection_eval.models.model_utils import create_model_from_name, get_task_type
+    from protection_eval.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
     from gridwaveforms.windows_helper import load_windows_and_labels
 
     windows, labels, ri = load_windows_and_labels(cfg)

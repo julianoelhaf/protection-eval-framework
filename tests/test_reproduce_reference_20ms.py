@@ -16,8 +16,8 @@ from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
-from fcl_psp.models import reference_cv
-from fcl_psp.models.model_utils import create_model_from_name
+from protection_eval.models import reference_cv
+from protection_eval.models.model_utils import create_model_from_name
 from runs.harnesses import reproduce_reference_20ms as paper
 
 

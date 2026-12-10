@@ -2,7 +2,7 @@
 PROTECT-90 from a persisted OOF prediction dump.
 
 Reads ``oof_predictions.parquet`` (columns: y_true, y_pred, status, fold, ...)
-produced by ``fcl_psp.models.run_model`` and reports, per GroupKFold fold and
+produced by ``protection_eval.models.run_model`` and reports, per GroupKFold fold and
 pooled across folds:
 
   naive FP rate    = mean(y_pred != 0 | y_true == 0)

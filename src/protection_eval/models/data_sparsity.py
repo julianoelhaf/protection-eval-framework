@@ -13,7 +13,7 @@ Two distinct responsibilities live here:
 **Scope note.** The degradation axes in (2) are *not* part of the results reported in
 the standardized-framework manuscript, which defers sensor-availability robustness to
 the companion study and instead reports measurement-*fidelity* axes (additive noise,
-CT saturation, synchronization jitter) — those live in ``fcl_psp.perturbation``. Every
+CT saturation, synchronization jitter) — those live in ``protection_eval.perturbation``. Every
 option here is disabled by default (see ``config/data_sparsity/default.yaml``), so the
 headline numbers take the no-degradation path.
 """

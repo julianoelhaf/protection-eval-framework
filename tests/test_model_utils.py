@@ -1,4 +1,4 @@
-"""Unit tests for ``fcl_psp.models.model_utils``.
+"""Unit tests for ``protection_eval.models.model_utils``.
 
 Validates the task-type resolution, the model registries, and that
 ``create_model_from_name`` builds the expected sklearn estimator for a couple of
@@ -11,7 +11,7 @@ import pytest
 from sklearn.base import BaseEstimator
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
-from fcl_psp.models.model_utils import (
+from protection_eval.models.model_utils import (
     CLASSIFIERS,
     REGRESSORS,
     create_model_from_name,

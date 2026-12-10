@@ -2,7 +2,7 @@
 
 Dataset-free: synthetic numpy arrays with known ground truth, mirroring the style of
 ``tests/test_relay_features.py``. These tests must NOT require ``momentfm``, ``torch`` or a GPU --
-they exercise only the pure helpers in ``fcl_psp.models.moment_cv_utils`` and the aggregator, so
+they exercise only the pure helpers in ``protection_eval.models.moment_cv_utils`` and the aggregator, so
 they run in the light ``.venv`` (numpy + scikit-learn only).
 """
 
@@ -13,7 +13,7 @@ import re
 import numpy as np
 import pytest
 
-from fcl_psp.models.moment_cv_utils import (
+from protection_eval.models.moment_cv_utils import (
     fit_flat_window_scaler,
     fit_probe,
     make_folds,
@@ -203,3 +203,16 @@ def test_aggregate_valid_produces_parser_compatible_lines():
         assert m is not None, f"line not parser-compatible: {ln}"
         # per_fold must contain exactly five values.
         assert len(m.group("folds").split(",")) == 5
+
+
+def test_grouped_folds_match_reference_protocol():
+    """The shared helper preserves the study's original GroupKFold indices."""
+    from sklearn.model_selection import GroupKFold
+
+    sample_ids = np.repeat(np.arange(13), 3)
+    y = np.arange(len(sample_ids)) % 4
+    expected = list(GroupKFold(n_splits=5).split(np.zeros(len(y)), y, groups=sample_ids))
+    actual = make_folds(y, sample_ids, n_splits=5)
+    for (train, test), (expected_train, expected_test) in zip(actual, expected, strict=True):
+        np.testing.assert_array_equal(train, expected_train)
+        np.testing.assert_array_equal(test, expected_test)

@@ -1,4 +1,4 @@
-# No-op tabulate shim (same rationale as the wandb shim): fcl_psp.models.cv_reporting
+# No-op tabulate shim (same rationale as the wandb shim): protection_eval.models.cv_reporting
 # imports `from tabulate import tabulate` for human-readable reporting that the CNN
 # baseline never triggers. Provides a callable `tabulate` that returns a plain string.
 def tabulate(data, *args, **kwargs):

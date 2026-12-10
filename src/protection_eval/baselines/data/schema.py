@@ -1,6 +1,6 @@
 # Vendored from protect-90-baselines (package protect90_baselines), data/schema.py.
 # Source repo: /path/to/repos/protect-90-baselines (pure-numpy; unit-tested there).
-# Do not edit logic here without syncing upstream. Imports rewired to fcl_psp.baselines.*.
+# Do not edit logic here without syncing upstream. Imports rewired to protection_eval.baselines.*.
 
 """Dataset schema constants and validation for PROTECT-90 (windowed memmap).
 

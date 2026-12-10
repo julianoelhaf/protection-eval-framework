@@ -1,4 +1,4 @@
-"""Unit tests for ``fcl_psp.perturbation.operators`` (Experiment B).
+"""Unit tests for ``protection_eval.perturbation.operators`` (Experiment B).
 
 Dataset-free: synthetic ``(N, L, F)`` arrays and hand-built ``feature_names``
 matching the real PROTECT-90 channel order (currents 0-2, voltages 3-5 per relay).
@@ -7,14 +7,14 @@ Mirrors the style of ``tests/test_relay_features.py``.
 
 import numpy as np
 
-from fcl_psp.perturbation.operators import (
+from protection_eval.perturbation.operators import (
     _shift_time_edge,
     add_gaussian_snr,
     apply_ct_saturation,
     apply_sync_jitter,
     channel_layout,
 )
-from fcl_psp.perturbation.seeding import make_rng
+from protection_eval.perturbation.seeding import make_rng
 
 N_RELAYS = 3
 L = 128

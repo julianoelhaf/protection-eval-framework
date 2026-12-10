@@ -1,6 +1,6 @@
 # Vendored from protect-90-baselines (package protect90_baselines), data/channel_map.py.
 # Source repo: /path/to/repos/protect-90-baselines (pure-numpy; unit-tested there).
-# Do not edit logic here without syncing upstream. Imports rewired to fcl_psp.baselines.*.
+# Do not edit logic here without syncing upstream. Imports rewired to protection_eval.baselines.*.
 
 """Parse the 48 PROTECT-90 channel names into a structured channel map.
 

@@ -14,7 +14,7 @@ Invariants preserved:
 The clean numeric path in run_model.py is NOT modified.
 
 Example (FL, 20 ms):
-  python -m fcl_psp.models.run_perturbation_eval \\
+  python -m protection_eval.models.run_perturbation_eval \\
       training.target_label=y_fault_location model.model_name=mlp_regressor \\
       window_extraction.window_length=0.020 \\
       window_extraction.windows_local_dir=/path/to/windows \\
@@ -40,16 +40,16 @@ from sklearn.metrics import f1_score, mean_absolute_error
 from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 
-from fcl_psp.models import data_sparsity
-from fcl_psp.models.model_utils import create_model_from_name, get_task_type
-from fcl_psp.models.run_model import (
+from protection_eval.models import data_sparsity
+from protection_eval.models.model_utils import create_model_from_name, get_task_type
+from protection_eval.models.run_model import (
     get_sample_ids_and_fault_targets,
     select_relay_features,
     write_filtered_memmap,
 )
-from fcl_psp.perturbation.config import PerturbationConfig
-from fcl_psp.perturbation.operators import _is_clean, apply_axis, channel_layout
-from fcl_psp.perturbation.seeding import make_rng, seed_entropy
+from protection_eval.perturbation.config import PerturbationConfig
+from protection_eval.perturbation.operators import _is_clean, apply_axis, channel_layout
+from protection_eval.perturbation.seeding import make_rng, seed_entropy
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 logger = logging.getLogger("run_perturbation_eval")

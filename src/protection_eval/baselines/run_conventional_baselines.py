@@ -14,7 +14,7 @@ Dispatch on ``+baseline.task``:
                         Both require ``training.target_label=y_fault_location``.
 
 Example:
-  python -m fcl_psp.baselines.run_conventional_baselines \\
+  python -m protection_eval.baselines.run_conventional_baselines \\
       training.target_label=y_fault_location \\
       window_extraction.window_length=0.020 \\
       window_extraction.windows_local_dir=/path/to/windows \\
@@ -39,14 +39,14 @@ from gridwaveforms.windows_helper import load_meta_data, load_windows_and_labels
 from sklearn.metrics import f1_score, mean_absolute_error
 from sklearn.model_selection import GroupKFold
 
-from fcl_psp.baselines.data.line_registry import LineRegistry
-from fcl_psp.baselines.estimators import (
+from protection_eval.baselines.data.line_registry import LineRegistry
+from protection_eval.baselines.estimators import (
     ConventionalFaultClassifier,
     SingleEndedFaultLocator,
     TwoEndedFaultLocator,
     faulted_phase_current_mag,
 )
-from fcl_psp.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
+from protection_eval.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 logger = logging.getLogger("run_conventional_baselines")

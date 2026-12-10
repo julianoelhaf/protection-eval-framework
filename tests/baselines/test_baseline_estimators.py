@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 from gridwaveforms.constants import FAULT_LABEL_TO_ID
 
-from fcl_psp.baselines.algorithms.fault_location import two_ended_positive_sequence
-from fcl_psp.baselines.algorithms.single_ended import single_ended_reactance
-from fcl_psp.baselines.estimators import _code_to_id_table, phases_ground_to_id
+from protection_eval.baselines.algorithms.fault_location import two_ended_positive_sequence
+from protection_eval.baselines.algorithms.single_ended import single_ended_reactance
+from protection_eval.baselines.estimators import _code_to_id_table, phases_ground_to_id
 
 
 # --- FC label mapping parity with the ML task ---

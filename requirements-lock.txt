@@ -25,7 +25,7 @@ cryptography==48.0.1
 cycler==0.12.1
 databricks-sdk==0.120.0
 docker==7.2.0
-# Editable Git install with no remote (fcl_psp==0.1.0)
+# Framework distribution is installed separately from this dependency lock.
 fastapi==0.139.0
 flake8==7.3.0
 Flask==3.1.3

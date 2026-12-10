@@ -12,7 +12,7 @@ the ``gridwaveforms.constants`` current/voltage index constants (which disagree 
 the actual dataset's channel order — currents are channels 0-2, voltages 3-5).
 """
 
-from fcl_psp.perturbation.operators import (
+from protection_eval.perturbation.operators import (
     ChannelLayout,
     add_gaussian_snr,
     apply_axis,
@@ -20,7 +20,7 @@ from fcl_psp.perturbation.operators import (
     apply_sync_jitter,
     channel_layout,
 )
-from fcl_psp.perturbation.seeding import AXIS_ID, make_rng
+from protection_eval.perturbation.seeding import AXIS_ID, make_rng
 
 __all__ = [
     "ChannelLayout",

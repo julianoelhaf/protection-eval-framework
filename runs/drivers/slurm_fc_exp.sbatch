@@ -19,7 +19,7 @@ COMMON="window_extraction.windows_local_dir=$WINDIR tracking.mode=disabled hydra
 # --- FC conventional baseline (phase selector; thresholds fit on train folds) ---
 for wl in 0.020 0.050; do
   echo "BASELINE FC W=$wl $(date)"
-  "$PY" "$REPO/src/fcl_psp/baselines/run_conventional_baselines.py" \
+  "$PY" "$REPO/src/protection_eval/baselines/run_conventional_baselines.py" \
     training.target_label=event_type window_extraction.window_length="$wl" +baseline.task=fc \
     hydra.run.dir="$WORK/h_fc_${wl//./p}" $COMMON || echo "FAIL fc baseline $wl"
 done
@@ -28,7 +28,7 @@ done
 for wl in 0.020 0.050; do
   for mdl in hist_gradient_boosting_classifier mlp_classifier; do
     echo "PERT FC $mdl W=$wl $(date)"
-    "$PY" "$REPO/src/fcl_psp/models/run_perturbation_eval.py" \
+    "$PY" "$REPO/src/protection_eval/models/run_perturbation_eval.py" \
       training.target_label=event_type model.model_name="$mdl" \
       window_extraction.window_length="$wl" \
       hydra.run.dir="$WORK/h_pfc_${mdl}_${wl//./p}" $COMMON || echo "FAIL pert fc $mdl $wl"

@@ -1,4 +1,4 @@
-"""Unit tests for ``fcl_psp.models.data_sparsity.apply_sparsity_transform``.
+"""Unit tests for ``protection_eval.models.data_sparsity.apply_sparsity_transform``.
 
 This is the hot path of every run: it flattens (N, L, F) windows to (N, L*F) and
 optionally applies sensor-availability degradation. The transform must
@@ -17,7 +17,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from fcl_psp.models.data_sparsity import (
+from protection_eval.models.data_sparsity import (
     ChannelLayoutError,
     apply_sparsity_transform,
     sparsity_feature_names,

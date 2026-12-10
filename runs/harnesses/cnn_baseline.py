@@ -128,7 +128,7 @@ def main():
     torch.manual_seed(SEED); np.random.seed(SEED)
     p(tag, "RUN", target=target, wl=wl, device=device, torch=torch.__version__, seed=SEED)
 
-    from fcl_psp.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
+    from protection_eval.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
     from gridwaveforms.windows_helper import load_windows_and_labels
     windows, labels, ri = load_windows_and_labels(cfg)
     if ri is not None:

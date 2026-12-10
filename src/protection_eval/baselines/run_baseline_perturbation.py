@@ -23,7 +23,7 @@ with summary columns axis,level,metric,mean,std,count. FL emits metrics
 `macro_f1_fault_only`.
 
 Usage:
-    python -m fcl_psp.baselines.run_baseline_perturbation \
+    python -m protection_eval.baselines.run_baseline_perturbation \
         baseline.task=fl_two_ended training.target_label=y_fault_location \
         window_extraction.window_length=0.020
     (task=fc uses training.target_label=event_type)
@@ -44,18 +44,18 @@ from gridwaveforms.windows_helper import load_meta_data, load_windows_and_labels
 from sklearn.metrics import f1_score
 from sklearn.model_selection import GroupKFold
 
-from fcl_psp.baselines.data.line_registry import LineRegistry
-from fcl_psp.baselines.estimators import (
+from protection_eval.baselines.data.line_registry import LineRegistry
+from protection_eval.baselines.estimators import (
     ConventionalFaultClassifier,
     SingleEndedFaultLocator,
     TwoEndedFaultLocator,
     faulted_phase_current_mag,
 )
-from fcl_psp.baselines.run_conventional_baselines import _load_baseline_cfg, _mae_ignore_nan
-from fcl_psp.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
-from fcl_psp.models.run_perturbation_eval import _is_identity, _load_perturbation_cfg
-from fcl_psp.perturbation.operators import apply_axis, channel_layout
-from fcl_psp.perturbation.seeding import make_rng
+from protection_eval.baselines.run_conventional_baselines import _load_baseline_cfg, _mae_ignore_nan
+from protection_eval.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
+from protection_eval.models.run_perturbation_eval import _is_identity, _load_perturbation_cfg
+from protection_eval.perturbation.operators import apply_axis, channel_layout
+from protection_eval.perturbation.seeding import make_rng
 
 logger = logging.getLogger("run_baseline_perturbation")
 

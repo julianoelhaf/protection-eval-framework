@@ -69,9 +69,9 @@ def main():
     p(tag, "NODE", node=os.uname().nodename, cpus=os.cpu_count(),
       omp=os.environ.get("OMP_NUM_THREADS", "?"))
 
-    from fcl_psp.models.model_utils import create_model_from_name, get_task_type
-    from fcl_psp.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
-    from fcl_psp.models.run_model_runtime import measure_predict_runtime
+    from protection_eval.models.model_utils import create_model_from_name, get_task_type
+    from protection_eval.models.run_model import get_sample_ids_and_fault_targets, write_filtered_memmap
+    from protection_eval.models.run_model_runtime import measure_predict_runtime
     from gridwaveforms.windows_helper import load_windows_and_labels
 
     p(tag, "LOAD", windir=WINDIR)

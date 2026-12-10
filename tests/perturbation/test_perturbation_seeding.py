@@ -1,8 +1,8 @@
-"""Unit tests for ``fcl_psp.perturbation.seeding`` (deterministic RNG derivation)."""
+"""Unit tests for ``protection_eval.perturbation.seeding`` (deterministic RNG derivation)."""
 
 import pytest
 
-from fcl_psp.perturbation.seeding import AXIS_ID, make_rng, seed_entropy
+from protection_eval.perturbation.seeding import AXIS_ID, make_rng, seed_entropy
 
 
 def _first_draw(rng):

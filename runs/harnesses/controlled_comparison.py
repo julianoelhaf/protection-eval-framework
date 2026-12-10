@@ -33,7 +33,7 @@ def command(task, model, window_ms, windows, crop_boundary="fitted_grid"):
     if crop_boundary not in ("fitted_grid", "recorded_timestamps"):
         raise ValueError(f"Unknown crop boundary: {crop_boundary}")
     overrides = [
-        sys.executable, str(ROOT / "src/fcl_psp/models/run_model.py"),
+        sys.executable, str(ROOT / "src/protection_eval/models/run_model.py"),
         f"training.target_label={TARGETS[task]}", f"model.model_name={model}",
         f"window_extraction.window_length={window_ms / 1000:.3f}",
         f"window_extraction.windows_local_dir={windows.resolve()}",

@@ -1,4 +1,4 @@
-"""Unit tests for the fault-label construction logic in ``fcl_psp.models.run_model``.
+"""Unit tests for the fault-label construction logic in ``protection_eval.models.run_model``.
 
 These exercise pure functions only (no dataset, no model training) and validate
 the label string format, the no-fault path, the error path, and consistency with
@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 from gridwaveforms.constants import FAULT_LABEL_TO_ID
 
-from fcl_psp.models.run_model import build_fault_label, create_fault_classes
+from protection_eval.models.run_model import build_fault_label, create_fault_classes
 
 
 def test_build_fault_label_single_phase_to_ground():

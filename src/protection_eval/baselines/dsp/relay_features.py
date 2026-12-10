@@ -1,6 +1,6 @@
 # Vendored from protect-90-baselines (package protect90_baselines), signal/relay_features.py.
 # Source repo: /path/to/repos/protect-90-baselines (pure-numpy; unit-tested there).
-# Do not edit logic here without syncing upstream. Imports rewired to fcl_psp.baselines.*.
+# Do not edit logic here without syncing upstream. Imports rewired to protection_eval.baselines.*.
 
 """Per-relay phasor/sequence features for one window.
 
@@ -53,7 +53,7 @@ def relay_features_from_phasors(
 ) -> list[RelayFeatures]:
     """Build :class:`RelayFeatures` from a length-48 phasor vector.
 
-    Use with :func:`fcl_psp.baselines.signal.phasor.fundamental_phasors` applied
+    Use with :func:`protection_eval.baselines.signal.phasor.fundamental_phasors` applied
     once to the whole window (all 48 channels) — much faster than per-relay DFTs.
     """
     feats = []
