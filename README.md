@@ -149,6 +149,9 @@ The paper's experiment families and their entry points:
 
 ## Reproducing the paper numbers
 
+For release checks that use the original data and cluster environments, see the
+[release validation procedure](docs/release-validation.md).
+
 The [20 ms MLP reproduction recipe](runs/README.md#reproduce-the-20-ms-mlp-cell-from-protect-90)
 starts from the original PROTECT-90 ZIP and CSV. It verifies the paper inputs, runs the
 five episode-grouped folds, and compares the scores with the archived result.
