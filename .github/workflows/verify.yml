@@ -36,8 +36,21 @@ jobs:
         run: |
           python -m pip install -c requirements-lock.txt -e ".[dev]"
           python -m pip check
-      - name: Run the framework test suite
-        run: python -m pytest -q
+      - name: Run the framework test suite with coverage
+        env:
+          COVERAGE_RCFILE: ${{ github.workspace }}/pyproject.toml
+          COVERAGE_SRC_ROOT: ${{ github.workspace }}
+        run: |
+          python -m pytest -q --cov --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=json:coverage.json
+          python tests/check_subprocess_coverage.py coverage.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            coverage.json
+          if-no-files-found: warn
 
   distribution-build:
     name: Build distributions
