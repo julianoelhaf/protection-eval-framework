@@ -203,3 +203,16 @@ def test_aggregate_valid_produces_parser_compatible_lines():
         assert m is not None, f"line not parser-compatible: {ln}"
         # per_fold must contain exactly five values.
         assert len(m.group("folds").split(",")) == 5
+
+
+def test_grouped_folds_match_reference_protocol():
+    """The shared helper preserves the study's original GroupKFold indices."""
+    from sklearn.model_selection import GroupKFold
+
+    sample_ids = np.repeat(np.arange(13), 3)
+    y = np.arange(len(sample_ids)) % 4
+    expected = list(GroupKFold(n_splits=5).split(np.zeros(len(y)), y, groups=sample_ids))
+    actual = make_folds(y, sample_ids, n_splits=5)
+    for (train, test), (expected_train, expected_test) in zip(actual, expected, strict=True):
+        np.testing.assert_array_equal(train, expected_train)
+        np.testing.assert_array_equal(test, expected_test)

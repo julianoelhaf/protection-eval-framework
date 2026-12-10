@@ -13,7 +13,7 @@ folds). The held-out fold is used only for prediction and scoring.
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression, Ridge
-from sklearn.model_selection import GroupKFold
+from protection_eval.models.reference_cv import grouped_splits
 from sklearn.preprocessing import StandardScaler
 
 PROBE_CAP_DEFAULT = 40000
@@ -27,7 +27,7 @@ def make_folds(y, sample_ids, n_splits=5):
     """
     y = np.asarray(y)
     sample_ids = np.asarray(sample_ids)
-    return list(GroupKFold(n_splits=n_splits).split(np.zeros(len(y)), y, groups=sample_ids))
+    return list(grouped_splits(y, sample_ids, n_splits))
 
 
 def fit_flat_window_scaler(windows, train_indices, chunk_size=4096):
