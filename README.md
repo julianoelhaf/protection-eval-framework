@@ -229,6 +229,10 @@ are intentionally **not** included, and nothing published here depends on them:
 
 ### Placeholders you must adapt
 
+The legacy cluster launchers default to the existing `fcl_psp` Conda environment.
+Set `FRAMEWORK_CONDA_ENV` when submitting a job to use a different environment;
+install this checkout there before running.
+
 Site-specific absolute paths were replaced with placeholders throughout — chiefly
 `/path/to/datasets`, `/path/to/scratch`, `/path/to/repos/` and `/path/to/conda`, plus
 `/path/to/hf_cache` in the MOMENT drivers. They appear in `config/`, in the job scripts under
