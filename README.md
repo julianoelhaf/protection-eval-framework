@@ -306,6 +306,5 @@ The Python package is now `protection_eval` and the distribution is
 (including imports in notebooks and scripts), uninstall the old distribution, and
 reinstall this checkout. This is a breaking change: no old-name alias is provided.
 Archived reports remain unchanged, including any historical package names they record.
-The commands above use the checkout's configuration tree and are intended to be run
-from an editable installation of this repository.
-CI also builds a wheel and source archive and checks each as an installed Python package.
+The commands above also work from an installed wheel or source archive: each bundles
+the same configuration tree as the checkout. CI builds and tests both archives.

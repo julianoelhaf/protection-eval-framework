@@ -18,6 +18,7 @@ def test_wheel_rebuild_drops_legacy_namespace(tmp_path):
         shutil.copy2(ROOT / name, checkout / name)
     shutil.copytree(ROOT / "src" / "protection_eval", checkout / "src" / "fcl_psp",
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copytree(ROOT / "config", checkout / "config")
 
     def build(out):
         subprocess.run(

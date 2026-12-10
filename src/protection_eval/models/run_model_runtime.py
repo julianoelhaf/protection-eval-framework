@@ -9,6 +9,7 @@ from time import perf_counter
 from typing import List, Tuple
 
 import hydra
+from protection_eval._configuration import config_directory
 import numpy as np
 import pandas as pd
 import sklearn
@@ -365,7 +366,7 @@ def select_relay_features(
     return windows_selected, meta
 
 
-@hydra.main(version_base=None, config_path="../../../config", config_name="main-config.yaml")
+@hydra.main(version_base=None, config_path=str(config_directory()), config_name="main-config.yaml")
 def main(config: MainConfig) -> None:
     start_time = time.time()
     logger.info("Starting training process...")

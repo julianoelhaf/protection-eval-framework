@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import List
 
 import hydra
+from protection_eval._configuration import config_directory
 import numpy as np
 import pandas as pd
 from omegaconf import OmegaConf
@@ -88,7 +89,7 @@ class BaselineConfig:
 
 def _load_baseline_cfg(hydra_cfg: MainConfig) -> BaselineConfig:
     base = OmegaConf.structured(BaselineConfig)
-    yaml_path = Path(__file__).resolve().parents[3] / "config" / "baseline" / "default.yaml"
+    yaml_path = config_directory() / "baseline" / "default.yaml"
     if yaml_path.exists():
         base = OmegaConf.merge(base, OmegaConf.load(yaml_path))
     override = OmegaConf.select(hydra_cfg, "baseline")
@@ -110,7 +111,7 @@ def _mae_ignore_nan(y_true: np.ndarray, y_pred: np.ndarray) -> tuple:
     return float(mean_absolute_error(y_true[ok], y_pred[ok])), n_valid
 
 
-@hydra.main(version_base=None, config_path="../../../config", config_name="main-config.yaml")
+@hydra.main(version_base=None, config_path=str(config_directory()), config_name="main-config.yaml")
 def main(config: MainConfig) -> None:
     bcfg = _load_baseline_cfg(config)
     spc = int(bcfg.samples_per_cycle)

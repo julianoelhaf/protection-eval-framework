@@ -15,6 +15,11 @@ class CleanLegacyBuild(build_py):
         if legacy.exists():
             shutil.rmtree(legacy)
         super().run()
+        source = Path(__file__).resolve().parent / "config"
+        destination = Path(self.build_lib) / "protection_eval" / "_config"
+        if destination.exists():
+            shutil.rmtree(destination)
+        shutil.copytree(source, destination)
 
 
 setup(cmdclass={"build_py": CleanLegacyBuild})

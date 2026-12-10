@@ -105,3 +105,5 @@ jobs:
           "$PY" -m pip check
           cd "$RUNNER_TEMP"
           env -u PYTHONPATH "$PY" "$GITHUB_WORKSPACE/tests/distribution_smoke.py"
+          "$PY" -m pip install pytest
+          env -u PYTHONPATH "$PY" -m pytest -q "$GITHUB_WORKSPACE/tests/test_config_location.py" "$GITHUB_WORKSPACE/tests/test_model_entry_point.py"
