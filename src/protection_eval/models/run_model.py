@@ -3,6 +3,7 @@ import copy
 import json
 import logging
 import os
+import tempfile
 import time
 import uuid
 from datetime import datetime
@@ -60,9 +61,10 @@ logger = logging.getLogger(__name__)
 
 
 def evaluate_classification_model(
-    model, X_test: np.ndarray, y_test: np.ndarray
+    model, X_test: np.ndarray, y_test: np.ndarray, *, y_pred=None
 ) -> Tuple[float, float, float]:
-    y_pred = model.predict(X_test)
+    if y_pred is None:
+        y_pred = model.predict(X_test)
 
     precision = precision_score(y_test, y_pred, average="macro", zero_division=0)
     recall = recall_score(y_test, y_pred, average="macro", zero_division=0)
@@ -73,9 +75,10 @@ def evaluate_classification_model(
 
 
 def evaluate_regression_model(
-    model, X_test: np.ndarray, y_test: np.ndarray
+    model, X_test: np.ndarray, y_test: np.ndarray, *, y_pred=None
 ) -> Tuple[float, float, float]:
-    y_pred = model.predict(X_test)
+    if y_pred is None:
+        y_pred = model.predict(X_test)
 
     mae = mean_absolute_error(y_test, y_pred)
     rmse = root_mean_squared_error(y_test, y_pred)
@@ -298,11 +301,18 @@ def select_relay_features(
 def write_filtered_memmap(
     X: np.memmap,
     row_indices: np.ndarray,
-    out_path: str | Path,
+    out_path: str | Path | None = None,
     dtype=np.float32,
     chunk_size: int = 4096,
 ) -> np.memmap:
-    out_path = Path(out_path)
+    if out_path is None:
+        scratch = os.environ.get("TMPDIR")
+        scratch_dir = Path(scratch) if scratch else Path(tempfile.gettempdir())
+        if scratch and not scratch_dir.is_dir():
+            raise FileNotFoundError(f"TMPDIR is not an existing directory: {scratch_dir}")
+        out_path = scratch_dir / "filtered_windows.raw"
+    else:
+        out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     n_out = int(row_indices.size)
@@ -339,12 +349,7 @@ def main(config: MainConfig) -> None:
 
     # IMPORTANT: align windows with labels if fault-only filtering happened
     if row_indices is not None:
-        # Make the filename deterministic per run configuration
-        out_path = (
-            Path(config.window_extraction.windows_local_dir)
-            / f"X_fault_only_{config.dataset.topology}_W{str(config.window_extraction.window_length).replace('.','p')}.raw"
-        )
-        windows = write_filtered_memmap(windows, row_indices, out_path)
+        windows = write_filtered_memmap(windows, row_indices)
         logger.info(f"Filtered windows shape: {windows.shape}")  # should match labels rows now
 
     windows, ablation_meta = select_relay_features(windows, config)
@@ -392,7 +397,6 @@ def main(config: MainConfig) -> None:
     grouped_k_fold = GroupKFold(n_splits=config.training.n_splits)
 
     fold_metrics = []
-    fold_models = []
     oof_parts = []
 
     oof_label_cols = [c for c in OOF_LABEL_COLS if c in labels.columns]
@@ -421,16 +425,14 @@ def main(config: MainConfig) -> None:
         model_fold.fit(X_train, y_train)
         logger.info(f"Split {i} training time: {time.time()-model_time:.2f} seconds")
 
-        fold_models.append(model_fold)
-
         # ---- Predict ----
         y_pred = model_fold.predict(X_test)
 
         # ---- Fold-level metrics (as before) ----
         metrics = (
-            evaluate_classification_model(model_fold, X_test, y_test)
+            evaluate_classification_model(model_fold, X_test, y_test, y_pred=y_pred)
             if task_type in ("binary", "multiclass")
-            else evaluate_regression_model(model_fold, X_test, y_test)
+            else evaluate_regression_model(model_fold, X_test, y_test, y_pred=y_pred)
         )
         metric_names = (
             ["precision", "recall", "f1_score"]
@@ -449,6 +451,7 @@ def main(config: MainConfig) -> None:
         oof_df["y_pred"] = y_pred
 
         oof_parts.append(oof_df)
+        del model_fold, X_train, X_test
 
     # ---- after folds loop ----
     logger.info("All folds completed.")

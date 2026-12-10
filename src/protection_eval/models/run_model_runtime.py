@@ -5,7 +5,6 @@ import platform
 import sys
 import time
 from datetime import datetime
-from pathlib import Path
 from time import perf_counter
 from typing import List, Tuple
 
@@ -38,6 +37,7 @@ from protection_eval.models.cv_reporting import (
     validate_cv_results,
 )
 from protection_eval.models.model_utils import create_model_from_name, get_task_type
+from protection_eval.models.run_model import write_filtered_memmap
 from protection_eval.models.posthoc_analysis import get_run_out_dir, save_offline_outputs
 from protection_eval.models.posthoc_runner import run_posthoc_from_oof
 from protection_eval.models.wand_utils import wandb_log_dataset_params, wandb_log_model_params
@@ -61,9 +61,10 @@ logger = logging.getLogger(__name__)
 
 
 def evaluate_classification_model(
-    model, X_test: np.ndarray, y_test: np.ndarray
+    model, X_test: np.ndarray, y_test: np.ndarray, *, y_pred=None
 ) -> Tuple[float, float, float]:
-    y_pred = model.predict(X_test)
+    if y_pred is None:
+        y_pred = model.predict(X_test)
 
     precision = precision_score(y_test, y_pred, average="macro", zero_division=0)
     recall = recall_score(y_test, y_pred, average="macro", zero_division=0)
@@ -74,9 +75,10 @@ def evaluate_classification_model(
 
 
 def evaluate_regression_model(
-    model, X_test: np.ndarray, y_test: np.ndarray
+    model, X_test: np.ndarray, y_test: np.ndarray, *, y_pred=None
 ) -> Tuple[float, float, float]:
-    y_pred = model.predict(X_test)
+    if y_pred is None:
+        y_pred = model.predict(X_test)
 
     mae = mean_absolute_error(y_test, y_pred)
     rmse = root_mean_squared_error(y_test, y_pred)
@@ -363,30 +365,6 @@ def select_relay_features(
     return windows_selected, meta
 
 
-def write_filtered_memmap(
-    X: np.memmap,
-    row_indices: np.ndarray,
-    out_path: str | Path,
-    dtype=np.float32,
-    chunk_size: int = 4096,
-) -> np.memmap:
-    out_path = Path(out_path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    n_out = int(row_indices.size)
-    L, F = int(X.shape[1]), int(X.shape[2])
-
-    X_out = np.memmap(out_path, mode="w+", dtype=dtype, shape=(n_out, L, F))
-
-    for i in range(0, n_out, chunk_size):
-        j = min(i + chunk_size, n_out)
-        idx = row_indices[i:j]
-        X_out[i:j] = X[idx]  # bounded copy: only chunk_size rows at a time
-
-    X_out.flush()
-    return X_out
-
-
 @hydra.main(version_base=None, config_path="../../../config", config_name="main-config.yaml")
 def main(config: MainConfig) -> None:
     start_time = time.time()
@@ -397,12 +375,7 @@ def main(config: MainConfig) -> None:
 
     # IMPORTANT: align windows with labels if fault-only filtering happened
     if row_indices is not None:
-        # Make the filename deterministic per run configuration
-        out_path = (
-            Path(config.window_extraction.windows_local_dir)
-            / f"X_fault_only_{config.dataset.topology}_W{str(config.window_extraction.window_length).replace('.','p')}.raw"
-        )
-        windows = write_filtered_memmap(windows, row_indices, out_path)
+        windows = write_filtered_memmap(windows, row_indices)
         logger.info(f"Filtered windows shape: {windows.shape}")  # should match labels rows now
 
     windows, ablation_meta = select_relay_features(windows, config)
@@ -474,7 +447,6 @@ def main(config: MainConfig) -> None:
     grouped_k_fold = GroupKFold(n_splits=config.training.n_splits)
 
     fold_metrics = []
-    fold_models = []
     oof_parts = []
 
     oof_label_cols = [c for c in OOF_LABEL_COLS if c in labels.columns]
@@ -521,8 +493,6 @@ def main(config: MainConfig) -> None:
         fold_runtime_row["model_fit_s"] = perf_counter() - t0
         logger.info(f"Split {i} training time: {fold_runtime_row['model_fit_s']:.2f} seconds")
 
-        fold_models.append(model_fold)
-
         # ---- Predict + runtime ----
         predict_runtime = measure_predict_runtime(
             model_fold,
@@ -548,14 +518,11 @@ def main(config: MainConfig) -> None:
             fold_runtime_row["predict_throughput_samples_per_s"],
         )
 
-        # ---- Predict ----
-        y_pred = model_fold.predict(X_test)
-
         # ---- Fold-level metrics (as before) ----
         metrics = (
-            evaluate_classification_model(model_fold, X_test, y_test)
+            evaluate_classification_model(model_fold, X_test, y_test, y_pred=y_pred)
             if task_type in ("binary", "multiclass")
-            else evaluate_regression_model(model_fold, X_test, y_test)
+            else evaluate_regression_model(model_fold, X_test, y_test, y_pred=y_pred)
         )
         metric_names = (
             ["precision", "recall", "f1_score"]
@@ -574,6 +541,7 @@ def main(config: MainConfig) -> None:
         oof_df["y_pred"] = y_pred
 
         oof_parts.append(oof_df)
+        del model_fold, X_train, X_test
 
     # --- add after oof_df is created (after the folds loop) ---
     runtime_df = pd.DataFrame(fold_runtime)

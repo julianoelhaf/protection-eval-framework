@@ -85,8 +85,7 @@ def main(config: MainConfig) -> None:
 
     windows, labels, ri = load_windows_and_labels(config)
     if ri is not None:  # FL: filter to fault-present rows, aligned with labels
-        fp = Path(config.window_extraction.windows_local_dir) / f"X_fo_blp_{task}_W{window_ms}.raw"
-        windows = write_filtered_memmap(windows, ri, fp)
+        windows = write_filtered_memmap(windows, ri)
     feature_names = load_meta_data(config)["feature_names"]
     registry = LineRegistry(feature_names)
     layout = channel_layout(feature_names)

@@ -138,3 +138,32 @@ def test_grouped_model_command(tmp_path, training_partition, target, model):
             assert metrics[fold - 1]["f1_score"] == pytest.approx(
                 f1_score(held_out["y_true"], held_out["y_pred"], average="macro", zero_division=0)
             )
+
+
+def test_localization_uses_scratch_with_readonly_windows(tmp_path, training_partition):
+    import hashlib
+
+    partition = tmp_path / "readonly"
+    copytree(training_partition, partition)
+    files = [p for p in partition.rglob("*") if p.is_file()]
+    before = {p.relative_to(partition): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    partition.chmod(0o555)
+    try:
+        run_command(
+            ["-m", "protection_eval.models.run_model", "dataset.topology=hv_double_line_90kv",
+             f"dataset.dataset_directory={tmp_path}", f"window_extraction.windows_local_dir={partition}",
+             "window_extraction.window_length=0.010", "window_extraction.step_length_seconds=0.005",
+             "window_extraction.fault_start_only=true", "training.n_splits=2",
+             "training.target_label=y_fault_location", "model.model_name=decision_tree_regressor",
+             "tracking.mode=disabled", f"hydra.run.dir={tmp_path / 'hydra'}"],
+            tmp_path, TMPDIR=str(scratch), WANDB_MODE="disabled",
+        )
+    finally:
+        partition.chmod(0o755)
+    after = {p.relative_to(partition): hashlib.sha256(p.read_bytes()).hexdigest()
+             for p in partition.rglob("*") if p.is_file()}
+    assert after == before
+    assert not list(scratch.glob("filtered_windows*.raw"))
+    assert len(list(tmp_path.glob("outputs/**/oof_predictions.parquet"))) == 1

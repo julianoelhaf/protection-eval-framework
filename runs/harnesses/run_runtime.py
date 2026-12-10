@@ -77,8 +77,7 @@ def main():
     p(tag, "LOAD", windir=WINDIR)
     windows, labels, ri = load_windows_and_labels(cfg)
     if ri is not None:  # FL: materialize fault-only rows (full 48 features)
-        fp = os.path.join(WINDIR, f"X_fo_rt_{tag}.raw")
-        windows = write_filtered_memmap(windows, ri, fp)
+        windows = write_filtered_memmap(windows, ri)
         p(tag, "FILTER", fault_only_rows=len(ri))
     sample_ids, y, labels = get_sample_ids_and_fault_targets(labels, cfg)
     N, L, F = windows.shape

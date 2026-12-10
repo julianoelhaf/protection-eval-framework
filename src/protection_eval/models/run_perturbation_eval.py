@@ -90,11 +90,7 @@ def main(config: MainConfig) -> None:
     # ---- load (framework path) ----
     windows, labels, row_indices = load_windows_and_labels(config)
     if row_indices is not None:
-        fpath = (
-            Path(config.window_extraction.windows_local_dir)
-            / f"X_fault_only_{config.dataset.topology}_W{str(config.window_extraction.window_length).replace('.', 'p')}.raw"
-        )
-        windows = write_filtered_memmap(windows, row_indices, fpath)
+        windows = write_filtered_memmap(windows, row_indices)
     windows, ablation_meta = select_relay_features(windows, config)
     sample_ids, y, labels = get_sample_ids_and_fault_targets(labels, config)
     window_data, new_shape = data_sparsity.apply_sparsity_transform(
