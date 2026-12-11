@@ -36,3 +36,70 @@ jobs:
           python -m pip check
       - name: Run the framework test suite
         run: python -m pytest -q
+
+  distribution-build:
+    name: Build distributions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12.4"
+      - name: Build and check metadata
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check dist/*
+          unzip -Z -1 dist/*.whl > "$RUNNER_TEMP/wheel-files"
+          ! grep -q "^fcl_psp/" "$RUNNER_TEMP/wheel-files"
+          tar -tzf dist/*.tar.gz > "$RUNNER_TEMP/sdist-files"
+          grep -q "/setup.py$" "$RUNNER_TEMP/sdist-files"
+          git rev-parse HEAD > dist/COMMIT
+          (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: distributions
+          path: dist/
+          if-no-files-found: error
+
+  distribution-install:
+    name: Install ${{ matrix.archive }}
+    needs: distribution-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        archive: [wheel, sdist]
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12.4"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: distributions
+          path: dist
+      - name: Verify and install archive
+        shell: bash
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check SHA256SUMS)
+          test "$(cat dist/COMMIT)" = "$(git rev-parse HEAD)"
+          python -m venv "$RUNNER_TEMP/archive-venv"
+          PY="$RUNNER_TEMP/archive-venv/bin/python"
+          if [ "$ARCHIVE" = wheel ]; then
+            "$PY" -m pip install -c requirements-lock.txt dist/*.whl
+          else
+            "$PY" -m pip install -c requirements-lock.txt dist/*.tar.gz
+          fi
+          "$PY" -m pip check
+          cd "$RUNNER_TEMP"
+          env -u PYTHONPATH "$PY" "$GITHUB_WORKSPACE/tests/distribution_smoke.py"

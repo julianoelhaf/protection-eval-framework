@@ -302,3 +302,4 @@ reinstall this checkout. This is a breaking change: no old-name alias is provide
 Archived reports remain unchanged, including any historical package names they record.
 The commands above use the checkout's configuration tree and are intended to be run
 from an editable installation of this repository.
+CI also builds a wheel and source archive and checks each as an installed Python package.
