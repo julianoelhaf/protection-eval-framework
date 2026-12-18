@@ -40,4 +40,4 @@ python -B verify.py --episode-labels hv_double_line_90kv_labels.csv --reference-
 
 ## Licences
 
-The supplement's analysis and verification code follows the source project's [BSD 3-Clause licence](LICENSE). The public v1.0.0 framework source has its own [MIT licence](https://raw.githubusercontent.com/julianoelhaf/protection-eval-framework/v1.0.0/LICENSE). PROTECT-90 is distributed separately under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The package carries derived numerical results and attributed published reference values.
+The supplement is distributed under the [MIT licence](LICENSE), matching the [framework licence](https://raw.githubusercontent.com/julianoelhaf/protection-eval-framework/v1.0.0/LICENSE). PROTECT-90 is distributed separately under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The package carries derived numerical results and attributed published reference values.
