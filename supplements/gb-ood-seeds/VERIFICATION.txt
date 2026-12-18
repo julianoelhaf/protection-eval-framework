@@ -1,0 +1,31 @@
+Supplement verification
+Python 3.12.4, standard library only
+
+Clean-copy regeneration reproduced all three packaged tables byte for byte.
+Independent rational-variance checks cover the 20 sweep runs and four controls.
+The four aggregates and controls match the original exported results at full stored precision.
+
+FC high: 0.718 ± 0.008, Seed 42 = 0.7306, decrease from 0.7447 = 0.0263
+FC low: 0.710 ± 0.009, Seed 42 = 0.7253, decrease from 0.7447 = 0.0344
+FL high: 16.79 ± 0.05, Seed 42 = 16.7931
+FL low: 14.25 ± 0.04, Seed 42 = 14.2982
+
+The three archived reference files match the public v1.0.0 tag.
+PROTECT-90 v1.0.0 episode labels reproduced both outer split memberships.
+High split: 7217 train, 1805 test, zero shared episodes.
+Low split: 7217 train, 1805 test, zero shared episodes.
+
+Negative input checks in separate copies
+
+- Missing FC/high seed 0. Running aggregate.py --out regenerated exited with
+  status 1 and reported "ValueError: seeds_0_4.csv: unexpected run grid".
+  The output directory was absent after the check.
+- Changed FC/high seed 0 from 0.7139911377073229 to 0.7239911377073229.
+  Running verify.py exited with status 1 and reported
+  "ValueError: Hash mismatch: seeds_0_4.csv". After refreshing only that input
+  checksum in the test copy, verify.py again exited with status 1 and reported
+  "ValueError: Table differs: gb_summary.csv".
+
+The original seed-results file retained its SHA-256 digest.
+
+SHA256SUMS covers all package files except the checksum list itself.

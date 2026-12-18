@@ -1,0 +1,159 @@
+{
+  "supplement_version": "1.0.0",
+  "dataset": {
+    "version": "1.0.0",
+    "doi": "10.5281/zenodo.21109169",
+    "episodes": 9022,
+    "window_seconds": 0.02,
+    "stride_seconds": 0.005,
+    "sample_rate_hz": 6400,
+    "samples_per_window": 128,
+    "relay_locations": 8,
+    "channels": 48,
+    "episode_csv": "hv_double_line_90kv_labels.csv",
+    "episode_csv_sha256": "c1f35ae428894fea893514986d0e55685b66e96bec2d15299f1c7ba3ec93a402",
+    "waveform_zip_md5": "7cf176f169299b825ba6a6be102edca8"
+  },
+  "software": {
+    "analysis": "Python 3.12 standard library",
+    "model_runs": {
+      "python": "3.12.9",
+      "os_family": "Linux",
+      "scikit-learn": "1.8.0",
+      "numpy": "2.5.1",
+      "scipy": "1.18.0",
+      "pandas": "2.3.3",
+      "pyarrow": "24.0.0",
+      "joblib": "1.5.3",
+      "threadpoolctl": "3.6.0",
+      "hydra-core": "1.3.4",
+      "omegaconf": "2.3.1"
+    },
+    "historical_model_runs": {
+      "python": "3.12.4",
+      "scikit_learn": "1.8.0"
+    }
+  },
+  "seed_sweep": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "control_seed": 42,
+  "population_sd_divisor": 5,
+  "feature_scaling": "Fit StandardScaler on all outer training windows, then transform the external test windows.",
+  "estimator_config": {
+    "FC": {
+      "estimator": "HistGradientBoostingClassifier",
+      "params": {
+        "categorical_features": "from_dtype",
+        "class_weight": null,
+        "early_stopping": "auto",
+        "interaction_cst": null,
+        "l2_regularization": 0,
+        "learning_rate": 0.1,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 100,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "random_state": "row seed",
+      "target": "event_type mapped to fault_class",
+      "inner_validation": {
+        "stratified_by_class": true,
+        "fit_windows": 188363,
+        "validation_windows": 20930
+      },
+      "binning_subsample_threshold": 200000
+    },
+    "FL": {
+      "estimator": "HistGradientBoostingRegressor",
+      "params": {
+        "categorical_features": "from_dtype",
+        "early_stopping": "auto",
+        "interaction_cst": null,
+        "l2_regularization": 0,
+        "learning_rate": 0.1,
+        "loss": "squared_error",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 100,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "quantile": null,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "random_state": "row seed",
+      "target": "y_fault_location for valid fault onset windows",
+      "inner_validation": {
+        "stratified_by_class": false,
+        "fit_windows": 19485,
+        "validation_windows": 2166
+      },
+      "binning_subsample_threshold": 200000
+    }
+  },
+  "splits": {
+    "high": {
+      "percentile": 80,
+      "train_rule": "Rf <= threshold",
+      "test_rule": "Rf > threshold",
+      "threshold_ohm": 7.968498750378663,
+      "train_episodes": 7217,
+      "test_episodes": 1805,
+      "episode_overlap": 0,
+      "train_episode_sha256": "533e88d8b960bd1e35414b652d0518efb5a342bedb098d4d8c400148717d1087",
+      "test_episode_sha256": "11a46d7fc6d5cf734d8da23bb0d4b443e57500b7bcf8f09602f74842c172a7a0",
+      "windows": {
+        "FC": {
+          "train_windows": 209293,
+          "test_windows": 52345
+        },
+        "FL": {
+          "train_windows": 21651,
+          "test_windows": 5415
+        }
+      }
+    },
+    "low": {
+      "percentile": 20,
+      "train_rule": "Rf >= threshold",
+      "test_rule": "Rf < threshold",
+      "threshold_ohm": 2.115373565617462,
+      "train_episodes": 7217,
+      "test_episodes": 1805,
+      "episode_overlap": 0,
+      "train_episode_sha256": "08a9eec27fb093baddd763e2193821e57e91478d705d3f5eb096502cd63f0417",
+      "test_episode_sha256": "dc10059bb4a5e1d50c883735c55c883f9693fbb8513ad144ecbac477bfae8b48",
+      "windows": {
+        "FC": {
+          "train_windows": 209293,
+          "test_windows": 52345
+        },
+        "FL": {
+          "train_windows": 21651,
+          "test_windows": 5415
+        }
+      }
+    }
+  }
+}
