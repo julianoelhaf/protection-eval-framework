@@ -250,7 +250,8 @@ def _run_fl(config, bcfg, windows, labels, y, sample_ids, gkf, registry, spc, ru
         cover = n_valid / max(len(te), 1)
         te_sids = set(np.unique(sample_ids[te]).tolist())
         bsub = best[best["sid"].isin(te_sids)]
-        smae, _ = _mae_ignore_nan(bsub["true"].to_numpy(), bsub["pred"].to_numpy())
+        smae, n_episodes_valid = _mae_ignore_nan(bsub["true"].to_numpy(), bsub["pred"].to_numpy())
+        n_episodes = len(bsub)
         fold_mae.append(mae)
         fold_mae_settled.append(smae)
         fold_rows.append(
@@ -260,7 +261,9 @@ def _run_fl(config, bcfg, windows, labels, y, sample_ids, gkf, registry, spc, ru
                 "mae_settled": smae,
                 "coverage": float(cover),
                 "n_test": int(len(te)),
-                "n_episodes": int(len(bsub)),
+                "n_episodes": n_episodes,
+                "n_episodes_valid": n_episodes_valid,
+                "n_episodes_excluded": n_episodes - n_episodes_valid,
             }
         )
         logger.info(
