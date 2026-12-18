@@ -1,0 +1,5 @@
+task,direction,metric,historical_seed42,observed_seed42,difference,matches_historical_four_decimals
+FC,high,Macro-F1,0.7306,0.7305983734086354,-0.0000016265913646,True
+FC,low,Macro-F1,0.7253,0.7252992806570661,-7.193429339E-7,True
+FL,high,MAE (%),16.7931,16.793081126689717,-0.000018873310283,True
+FL,low,MAE (%),14.2982,14.298193011744257,-0.000006988255743,True

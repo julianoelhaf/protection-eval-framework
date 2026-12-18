@@ -1,0 +1,43 @@
+{
+  "reference_tag": "v1.0.0",
+  "reference_commit": "97cbbd102a893f641f9c03e957988aa1b07b402e",
+  "reference_file_sha256": {
+    "reports/runs/b4_generalization_seeds_results.txt": "15de0546533c3b54b04fb152b70c6998fe66f506b0ed58e7ef8bf8ef8b110711",
+    "reports/runs/repro_fc.txt": "a7c83d1f6956f509e302ae0f26f0bb2653fa3d2e3cd995dfa2b9605bd81abebc",
+    "reports/runs/repro_fl.txt": "bd324016928f51b6aeee1d31b36d4c204d70de35448a4892bf3aac1748cc7346"
+  },
+  "tasks": {
+    "FC": {
+      "metric": "Macro-F1",
+      "display_decimals": 3,
+      "id": {
+        "MLP": "0.9908",
+        "GB": "0.7447"
+      },
+      "published_mlp_ood": {
+        "high": "0.975 \u00b1 0.004",
+        "low": "0.979 \u00b1 0.007"
+      },
+      "published_gb_seed42_ood": {
+        "high": "0.7306",
+        "low": "0.7253"
+      }
+    },
+    "FL": {
+      "metric": "MAE (%)",
+      "display_decimals": 2,
+      "id": {
+        "MLP": "10.2025",
+        "GB": "14.7820"
+      },
+      "published_mlp_ood": {
+        "high": "10.33 \u00b1 0.22",
+        "low": "12.34 \u00b1 0.63"
+      },
+      "published_gb_seed42_ood": {
+        "high": "16.7931",
+        "low": "14.2982"
+      }
+    }
+  }
+}
