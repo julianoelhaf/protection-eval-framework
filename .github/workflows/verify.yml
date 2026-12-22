@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A helper process once aborted while exiting, after its work was done and without a traceback.
+# With the fault handler on, Python and every test subprocess print their thread stacks on abort.
+env:
+  PYTHONFAULTHANDLER: "1"
+
 jobs:
   verify:
     name: Framework tests
