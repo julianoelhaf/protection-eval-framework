@@ -1,8 +1,10 @@
 import atexit
 import copy
+import errno
 import json
 import logging
 import os
+import shutil
 import tempfile
 import time
 import uuid
@@ -317,6 +319,18 @@ def write_filtered_memmap(
 
     n_out = int(row_indices.size)
     L, F = int(X.shape[1]), int(X.shape[2])
+
+    # The memmap below is created sparse, so a full file system would only show up later as a
+    # bus error in the middle of the copy. Compare the required size with the free space first.
+    needed = n_out * L * F * np.dtype(dtype).itemsize
+    free = shutil.disk_usage(out_path.parent).free
+    if needed > free:
+        raise OSError(
+            errno.ENOSPC,
+            f"Filtered windows need {needed} bytes but {out_path.parent} has {free} free. "
+            "Set TMPDIR to a scratch directory with enough space.",
+        )
+    logger.info(f"Writing {needed} bytes of filtered windows to {out_path.parent}")
 
     # RACE-SAFE: never write to a fixed shared path. Concurrent jobs (e.g. SLURM-array folds of the
     # same config) previously opened the SAME out_path with mode="w+", so one job could truncate and

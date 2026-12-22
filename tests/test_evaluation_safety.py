@@ -211,6 +211,24 @@ def test_metrics_without_precomputed_predictions_keep_existing_interface(module)
     assert model.calls == 1
 
 
+def test_too_small_scratch_is_reported_before_writing(tmp_path, monkeypatch):
+    import errno
+    from collections import namedtuple
+
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    usage = namedtuple("usage", "total used free")
+    source = np.zeros((4, 2, 2), dtype=np.float32)
+    indices = np.array([0, 1, 2])
+    needed = 3 * 2 * 2 * 4
+    monkeypatch.setattr(run_model.shutil, "disk_usage", lambda _: usage(100, 100, needed - 1))
+    with pytest.raises(OSError, match="Set TMPDIR") as exc:
+        run_model.write_filtered_memmap(source, indices)
+    assert exc.value.errno == errno.ENOSPC
+    assert not list(tmp_path.iterdir())
+    monkeypatch.setattr(run_model.shutil, "disk_usage", lambda _: usage(100, 100, needed))
+    np.testing.assert_array_equal(run_model.write_filtered_memmap(source, indices), source[indices])
+
+
 def test_full_scratch_error_is_not_hidden(tmp_path, monkeypatch):
     import errno
 
