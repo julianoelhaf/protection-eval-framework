@@ -18,7 +18,9 @@ Run in the py_dl conda env (has torch+cu, sklearn, hydra, gridwaveforms):
 
 Set CNN_CKPT_DIR to a unique shared directory per experiment to enable resume.
 SIGUSR1 requests a pause at an epoch or fold boundary. Exit 99 indicates a saved
-checkpoint. Reuse the same directory to continue. Its result.json is the
+checkpoint. Reuse the same directory to continue, with the same CPU count and
+GPU model and unchanged window files: a checkpoint records them and rejects a
+continuation under different ones. Its result.json is the
 completion record and contains the summary and per-fold results. CNN_OUT is
 used for the unsliced invocation.
 """

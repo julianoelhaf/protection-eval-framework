@@ -115,4 +115,6 @@ class Checkpoint:
 
     def cleanup(self):
         self.state_path.unlink(missing_ok=True)
-        (self.directory / "filtered.raw").unlink(missing_ok=True)
+        # The filtered copy is written under a process-unique name derived from filtered.raw.
+        for leftover in self.directory.glob("filtered*.raw"):
+            leftover.unlink(missing_ok=True)
