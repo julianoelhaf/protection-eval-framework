@@ -30,6 +30,8 @@ jobs:
           cache-dependency-path: |
             pyproject.toml
             requirements-lock.txt
+      - name: Verify archived numerical results
+        run: python -B tools/verify_archived_results.py
       - name: Install the framework with the paper's dependency pins
         run: |
           python -m pip install -c requirements-lock.txt -e ".[dev]"
