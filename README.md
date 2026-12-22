@@ -79,6 +79,12 @@ imports succeed without those packages. Only needed to reproduce the CNN rows.
 
 ## Data
 
+Localization and other fault-only runs write temporary filtered windows to the system
+temporary directory. Set `TMPDIR` before starting a run to select scratch with enough
+free space; when set, it must name an existing directory. Input window partitions may
+be read-only. Temporary files are removed on
+normal process exit; an interrupted or killed job may require scratch cleanup.
+
 Download [PROTECT-90](https://doi.org/10.5281/zenodo.21109169) and point the config at your local copy — either
 on the command line (`dataset.dataset_directory=/path/to/protect90`) or by editing
 `config/dataset/hv_double_line_90kv.yaml`.

@@ -102,7 +102,7 @@ def main():
     p(tag, "LOAD", windir=WINDIR)
     windows, labels, ri = load_windows_and_labels(cfg)
     if ri is not None:
-        windows = write_filtered_memmap(windows, ri, os.path.join(WINDIR, f"X_fo_b4_{tag}.raw"))
+        windows = write_filtered_memmap(windows, ri)
         p(tag, "FILTER", fault_only_rows=len(ri))
     sample_ids, y, labels = get_sample_ids_and_fault_targets(labels, cfg)
     sample_ids = np.asarray(sample_ids)

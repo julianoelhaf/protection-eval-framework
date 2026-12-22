@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -583,7 +584,7 @@ def get_run_out_dir(config: MainConfig) -> Path:
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     cwd = os.getcwd()
     ablation_tag = get_ablation_tag(config)
-    out_dir = (
+    parent = (
         Path(cwd)
         / "outputs"
         / f"{config.dataset.topology}"
@@ -591,9 +592,10 @@ def get_run_out_dir(config: MainConfig) -> Path:
         / f"{config.model.model_name}"
         / f"window{config.window_extraction.window_length}s_step{config.window_extraction.step_length_seconds}s"
         / f"ablation_{ablation_tag}"
-        / f"run_{ts}"
     )
-    out_dir.mkdir(parents=True, exist_ok=True)
+    parent.mkdir(parents=True, exist_ok=True)
+    out_dir = parent / f"run_{ts}_{uuid.uuid4().hex}"
+    out_dir.mkdir()
     logger.info(f"Offline outputs will be written to: {out_dir}")
     return out_dir
 

@@ -43,8 +43,7 @@ def run(target, model_name, wl):
 
     windows, labels, ri = load_windows_and_labels(cfg)
     if ri is not None:
-        fp = os.path.join(WINDIR, f"X_fault_only_repro_{target}_{str(wl).replace('.', 'p')}.raw")
-        windows = write_filtered_memmap(windows, ri, fp)
+        windows = write_filtered_memmap(windows, ri)
     sample_ids, y, labels = get_sample_ids_and_fault_targets(labels, cfg)
     task = get_task_type(cfg)
     model = create_model_from_name(cfg)
