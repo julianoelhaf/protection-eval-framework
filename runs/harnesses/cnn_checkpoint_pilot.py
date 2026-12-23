@@ -3,8 +3,12 @@ import argparse
 import hashlib
 import json
 import os
+import signal
 import time
 from pathlib import Path
+
+# Hold an early Slurm warning until the checkpoint has installed its handler.
+signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGUSR1})
 
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 import numpy as np

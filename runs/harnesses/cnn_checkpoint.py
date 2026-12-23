@@ -1,5 +1,4 @@
 """Shared-storage state for a sliced CNN experiment."""
-import fcntl
 import json
 import os
 import signal
@@ -65,6 +64,8 @@ class Checkpoint:
             self.signal_at = time.monotonic()
 
     def __enter__(self):
+        import fcntl  # Unix only; the baseline without a checkpoint must still import this module
+
         self.lock = (self.directory / "run.lock").open("a")
         try:
             fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -72,8 +73,8 @@ class Checkpoint:
             self.lock.close()
             raise RuntimeError(f"Another process owns {self.directory}") from exc
         self.previous_handler = signal.signal(signal.SIGUSR1, self.request_pause)
-        if os.environ.get("SLURM_JOB_ID"):
-            signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGUSR1})
+        # Delivers a warning that was held back during start-up.
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGUSR1})
         return self
 
     def __exit__(self, *_):
@@ -115,6 +116,3 @@ class Checkpoint:
 
     def cleanup(self):
         self.state_path.unlink(missing_ok=True)
-        # The filtered copy is written under a process-unique name derived from filtered.raw.
-        for leftover in self.directory.glob("filtered*.raw"):
-            leftover.unlink(missing_ok=True)

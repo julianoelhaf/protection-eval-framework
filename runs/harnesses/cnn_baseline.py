@@ -22,15 +22,21 @@ checkpoint. Reuse the same directory to continue, with the same CPU count and
 GPU model and unchanged window files: a checkpoint records them and rejects a
 continuation under different ones. Its result.json is the
 completion record and contains the summary and per-fold results. CNN_OUT is
-used for the unsliced invocation.
+used for the unsliced invocation. The checkpoint directory holds only the
+checkpoint and the result; filtered windows are scratch data under TMPDIR.
 """
 import hashlib
 import os
+import signal
 import sys
 import time
 from contextlib import nullcontext
 from pathlib import Path
-from tempfile import TemporaryDirectory
+
+# A Slurm warning can arrive while the imports below still run and would end the process.
+# Hold it until the checkpoint has installed its handler.
+if os.environ.get("CNN_CKPT_DIR") and hasattr(signal, "SIGUSR1"):
+    signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGUSR1})
 
 import numpy as np
 from hydra import compose, initialize_config_dir
@@ -264,17 +270,16 @@ def run(tag, target, wl, checkpoint):
             checkpoint.cleanup()
             print(result["summary"], flush=True)
             return
-    scratch = nullcontext(checkpoint.directory) if checkpoint else TemporaryDirectory()
-    with scratch as work:
-        if ri is not None:
-            windows = write_filtered_memmap(windows, ri, str(Path(work) / "filtered.raw"))
-        task = "clf" if target == "event_type" else "reg"
-        N, L, F = windows.shape
-        p(tag, "DATA", N=N, L=L, F=F, task=task)
+    if ri is not None:
+        # The filtered copy is scratch data: it goes to TMPDIR, never to the checkpoint directory.
+        windows = write_filtered_memmap(windows, ri)
+    task = "clf" if target == "event_type" else "reg"
+    N, L, F = windows.shape
+    p(tag, "DATA", N=N, L=L, F=F, task=task)
 
-        n_splits = int(cfg.training.n_splits)
-        completed = run_folds(tag, windows, y, sample_ids, task, device, n_splits,
-                              3 if SMOKE else 50, checkpoint, smoke=SMOKE)
+    n_splits = int(cfg.training.n_splits)
+    completed = run_folds(tag, windows, y, sample_ids, task, device, n_splits,
+                          3 if SMOKE else 50, checkpoint, smoke=SMOKE)
 
     scores = np.array([row["score"] for row in completed])
     name = "macroF1" if task == "clf" else "MAE"
