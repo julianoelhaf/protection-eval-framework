@@ -5,7 +5,9 @@
 #   runs/drivers/cnn_checkpoint_alex.sbatch gpu-slice SHARED_DIR PYTHON
 # GPU resume: repeat the GPU submission with gpu-resume and omit --signal.
 #SBATCH --job-name=cnn-resume-pilot
-#SBATCH --time=00:03:00
+# Slurm sends the warning 60 to 120 s before the limit. Five minutes leave room for a slow job
+# prologue, so the warning arrives after Python has installed its handler.
+#SBATCH --time=00:05:00
 #SBATCH --ntasks=1
 set -euo pipefail
 

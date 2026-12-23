@@ -31,7 +31,8 @@ class PilotCheckpoint(Checkpoint):
             self.request_pause()
         if self.pause == "signal" and fold == 1 and epoch == 1:
             print("WAITING_FOR_SLURM_SIGNAL", flush=True)
-            until = time.monotonic() + 150
+            # Long enough to reach the warning of the five-minute Slurm limit after a fast start.
+            until = time.monotonic() + 270
             while self.signal_at is None and time.monotonic() < until:
                 time.sleep(0.1)
             if self.signal_at is None:
