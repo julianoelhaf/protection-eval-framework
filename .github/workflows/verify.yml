@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A helper process once aborted while exiting, after its work was done and without a traceback.
+# With the fault handler on, Python and every test subprocess print their thread stacks on abort.
+env:
+  PYTHONFAULTHANDLER: "1"
+
 jobs:
   verify:
     name: Framework tests
@@ -36,8 +41,21 @@ jobs:
         run: |
           python -m pip install -c requirements-lock.txt -e ".[dev]"
           python -m pip check
-      - name: Run the framework test suite
-        run: python -m pytest -q
+      - name: Run the framework test suite with coverage
+        env:
+          COVERAGE_RCFILE: ${{ github.workspace }}/pyproject.toml
+          COVERAGE_SRC_ROOT: ${{ github.workspace }}
+        run: |
+          python -m pytest -q --cov --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=json:coverage.json
+          python tests/check_subprocess_coverage.py coverage.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            coverage.json
+          if-no-files-found: warn
 
   distribution-build:
     name: Build distributions
@@ -105,3 +123,52 @@ jobs:
           "$PY" -m pip check
           cd "$RUNNER_TEMP"
           env -u PYTHONPATH "$PY" "$GITHUB_WORKSPACE/tests/distribution_smoke.py"
+          "$PY" -m pip install -c "$GITHUB_WORKSPACE/requirements-lock.txt" pytest
+          env -u PYTHONPATH "$PY" -m pytest -q "$GITHUB_WORKSPACE/tests/test_config_location.py" "$GITHUB_WORKSPACE/tests/test_model_entry_point.py"
+
+  compatibility:
+    name: Python 3.11 installed-package smoke
+    needs: distribution-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: distributions
+          path: dist
+      - name: Install wheel and test the public package
+        run: |
+          (cd dist && sha256sum --check SHA256SUMS)
+          test "$(cat dist/COMMIT)" = "$(git rev-parse HEAD)"
+          python -m venv "$RUNNER_TEMP/compat-venv"
+          PY="$RUNNER_TEMP/compat-venv/bin/python"
+          "$PY" -m pip install dist/*.whl
+          "$PY" -m pip check
+          cd "$RUNNER_TEMP"
+          env -u PYTHONPATH "$PY" "$GITHUB_WORKSPACE/tests/distribution_smoke.py"
+
+  quality:
+    name: Maintained code and shell syntax
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12.4"
+      - name: Check shell syntax and maintained Python files
+        run: |
+          python -m pip install -c requirements-lock.txt flake8
+          for file in hpc/*.sh runs/drivers/*.sbatch; do bash -n "$file"; done
+          python -m flake8 setup.py src/protection_eval/_configuration.py \
+            tests/distribution_smoke.py tests/test_config_location.py tests/test_build_namespace.py \
+            tests/test_hpc_environment.py tests/check_subprocess_coverage.py \
+            tests/test_perturbation_workflow.py tests/test_baseline_workflow.py

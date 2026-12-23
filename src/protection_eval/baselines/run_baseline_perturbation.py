@@ -37,6 +37,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import hydra
+from protection_eval._configuration import config_directory
 import numpy as np
 import pandas as pd
 from gridwaveforms.config import MainConfig
@@ -60,7 +61,7 @@ from protection_eval.perturbation.seeding import make_rng
 logger = logging.getLogger("run_baseline_perturbation")
 
 
-@hydra.main(version_base=None, config_path="../../../config", config_name="main-config.yaml")
+@hydra.main(version_base=None, config_path=str(config_directory()), config_name="main-config.yaml")
 def main(config: MainConfig) -> None:
     bcfg = _load_baseline_cfg(config)
     pcfg = _load_perturbation_cfg(config)

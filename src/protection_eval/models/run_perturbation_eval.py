@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import List
 
 import hydra
+from protection_eval._configuration import config_directory
 import numpy as np
 import pandas as pd
 from omegaconf import OmegaConf
@@ -57,7 +58,7 @@ logger = logging.getLogger("run_perturbation_eval")
 
 def _load_perturbation_cfg(hydra_cfg: MainConfig) -> PerturbationConfig:
     base = OmegaConf.structured(PerturbationConfig)
-    yaml_path = Path(__file__).resolve().parents[3] / "config" / "perturbation" / "default.yaml"
+    yaml_path = config_directory() / "perturbation" / "default.yaml"
     if yaml_path.exists():
         base = OmegaConf.merge(base, OmegaConf.load(yaml_path))
     override = OmegaConf.select(hydra_cfg, "perturbation")
@@ -81,7 +82,7 @@ def _metric(task_type: str, y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     return {"metric": "mae", "value": float(mean_absolute_error(y_true, y_pred))}
 
 
-@hydra.main(version_base=None, config_path="../../../config", config_name="main-config.yaml")
+@hydra.main(version_base=None, config_path=str(config_directory()), config_name="main-config.yaml")
 def main(config: MainConfig) -> None:
     pcfg = _load_perturbation_cfg(config)
     task_type = get_task_type(config)

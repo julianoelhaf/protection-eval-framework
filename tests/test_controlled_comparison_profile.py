@@ -129,3 +129,18 @@ def test_recorded_timestamp_partition_uses_pinned_gridwaveforms(tmp_path, traini
         assert predictions.groupby("sample_id")["fold"].nunique().eq(1).all()
         if task == "localization":
             assert predictions.status.eq("fault_start").all()
+
+
+def test_all_advertised_models_are_constructible():
+    from hydra import compose, initialize_config_dir
+    from sklearn.base import is_classifier, is_regressor
+    from protection_eval.models.model_utils import create_model_from_name
+
+    with initialize_config_dir(config_dir=str(ROOT / "config"), version_base=None):
+        for task, models in PROFILE.MODELS.items():
+            for name in models:
+                cfg = compose(config_name="main-config", overrides=[
+                    f"model.model_name={name}", f"training.target_label={PROFILE.TARGETS[task]}",
+                ])
+                model = create_model_from_name(cfg)
+                assert (is_classifier(model) if task == "classification" else is_regressor(model)), name

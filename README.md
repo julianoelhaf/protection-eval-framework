@@ -149,6 +149,9 @@ The paper's experiment families and their entry points:
 
 ## Reproducing the paper numbers
 
+For release checks that use the original data and cluster environments, see the
+[release validation procedure](docs/release-validation.md).
+
 The [20 ms MLP reproduction recipe](runs/README.md#reproduce-the-20-ms-mlp-cell-from-protect-90)
 starts from the original PROTECT-90 ZIP and CSV. It verifies the paper inputs, runs the
 five episode-grouped folds, and compares the scores with the archived result.
@@ -306,6 +309,5 @@ The Python package is now `protection_eval` and the distribution is
 (including imports in notebooks and scripts), uninstall the old distribution, and
 reinstall this checkout. This is a breaking change: no old-name alias is provided.
 Archived reports remain unchanged, including any historical package names they record.
-The commands above use the checkout's configuration tree and are intended to be run
-from an editable installation of this repository.
-CI also builds a wheel and source archive and checks each as an installed Python package.
+The commands above also work from an installed wheel or source archive: each bundles
+the same configuration tree as the checkout. CI builds and tests both archives.
