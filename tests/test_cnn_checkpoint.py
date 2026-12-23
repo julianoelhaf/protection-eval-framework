@@ -11,6 +11,7 @@ import re
 import signal
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -79,7 +80,8 @@ def test_directory_has_one_owner(tmp_path):
 
 def test_signal_sent_before_the_handler_exists_requests_a_pause(tmp_path):
     signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGUSR1})
-    os.kill(os.getpid(), signal.SIGUSR1)
+    # Sent to this thread: PyTorch's worker threads were started earlier and do not hold the signal.
+    signal.pthread_kill(threading.get_ident(), signal.SIGUSR1)
     with Checkpoint(tmp_path) as checkpoint:
         checkpoint.identity = {}
         assert checkpoint.signal_at is not None
