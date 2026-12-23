@@ -18,8 +18,13 @@ from cnn_baseline import run_folds
 from cnn_checkpoint import Checkpoint, PauseRequested
 
 EPOCHS = 4
+LONG_EPOCHS = 40    # enough for early stopping and for a periodic checkpoint
 FOLDS = 5
 SEED = 42
+
+
+class HardStop(Exception):
+    """Stands in for a job that ends without a pause, after its last periodic checkpoint."""
 
 
 class PilotCheckpoint(Checkpoint):
@@ -33,6 +38,8 @@ class PilotCheckpoint(Checkpoint):
             self.request_pause()
         if self.pause == "fold" and fold == 1 and epoch is None:
             self.request_pause()
+        if self.pause == "stop" and fold == 1 and epoch == 7:
+            raise HardStop
         if self.pause == "signal" and fold == 1 and epoch == 1:
             print("WAITING_FOR_SLURM_SIGNAL", flush=True)
             # Long enough to reach the warning of the five-minute Slurm limit after a fast start.
@@ -57,7 +64,7 @@ def fixture(root):
     return path
 
 
-def run(root, name, device, pause=None):
+def run(root, name, device, pause=None, epochs=EPOCHS):
     path = fixture(root)
     source_digest = digest(path)
     torch.manual_seed(SEED)
@@ -67,12 +74,12 @@ def run(root, name, device, pause=None):
     with PilotCheckpoint(root / name, pause) as checkpoint:
         checkpoint.identity = {
             "fixture": source_digest, "seed": SEED, "device": device,
-            "epochs": EPOCHS, "folds": FOLDS,
+            "epochs": epochs, "folds": FOLDS,
         }
         try:
             if checkpoint.read_result() is None:
                 result = run_folds(name, np.load(path, mmap_mode="r"), y, groups, "clf",
-                                   device, FOLDS, EPOCHS, checkpoint)
+                                   device, FOLDS, epochs, checkpoint)
                 assert [row["fold"] for row in result] == list(range(1, FOLDS + 1))
                 checkpoint.publish(name, result)
         finally:
@@ -93,6 +100,21 @@ def verify_interruption(root, name, pause, control):
     assert run(root, name, "cpu") == control
 
 
+def verify_hard_stop(root):
+    control = run(root, "long-control", "cpu", epochs=LONG_EPOCHS)
+    assert min(row["epochs"] for row in control) < LONG_EPOCHS, "no fold stopped early"
+    try:
+        run(root, "long-stop", "cpu", "stop", LONG_EPOCHS)
+    except HardStop:
+        saved = torch.load(root / "long-stop" / "resume.pt", weights_only=True)
+        # Epochs 6 and 7 were trained after this checkpoint and are lost.
+        assert saved["active"]["next_epoch"] == 5
+    else:
+        raise AssertionError("long-stop did not stop")
+    assert run(root, "long-stop", "cpu", epochs=LONG_EPOCHS) == control
+    return control
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=["cpu", "gpu-slice", "gpu-resume"])
@@ -106,6 +128,7 @@ def main():
         control = run(args.directory, "cpu-control", "cpu")
         verify_interruption(args.directory, "cpu-epoch", "epoch", control)
         verify_interruption(args.directory, "cpu-fold", "fold", control)
+        verify_hard_stop(args.directory)
         duplicate = args.directory / "duplicate"
         with Checkpoint(duplicate):
             try:

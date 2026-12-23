@@ -172,3 +172,26 @@ jobs:
             tests/distribution_smoke.py tests/test_config_location.py tests/test_build_namespace.py \
             tests/test_hpc_environment.py tests/check_subprocess_coverage.py \
             tests/test_perturbation_workflow.py tests/test_baseline_workflow.py
+
+  cnn-checkpoint:
+    name: CNN checkpoint tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12.4"
+      - name: Install the framework and CPU PyTorch
+        run: |
+          python -m pip install -c requirements-lock.txt -e ".[dev]"
+          python -m pip install -c requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu "torch==2.13.0+cpu"
+          python -m pip check
+      # The pinned environment of the other jobs has no PyTorch and skips this file.
+      - name: Run the resumable CNN tests
+        shell: bash
+        run: |
+          python -m pytest -q -rs tests/test_cnn_checkpoint.py | tee "$RUNNER_TEMP/cnn-tests.log"
+          ! grep -q skipped "$RUNNER_TEMP/cnn-tests.log"
