@@ -40,11 +40,6 @@ def atomic_write(path, write):
             os.fsync(handle.fileno())
             handle.close()
             os.replace(temporary, path)
-            directory = os.open(path.parent, os.O_RDONLY)
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
         finally:
             temporary.unlink(missing_ok=True)
 

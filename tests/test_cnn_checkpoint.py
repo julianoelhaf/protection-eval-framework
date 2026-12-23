@@ -32,12 +32,8 @@ EMPTY = {"completed": [], "active": None, "rng": None}
 
 @pytest.fixture(autouse=True)
 def reproducible_torch():
-    threads = torch.get_num_threads()
     torch.use_deterministic_algorithms(True)
     torch.set_num_threads(1)
-    yield
-    torch.use_deterministic_algorithms(False)
-    torch.set_num_threads(threads)
 
 
 @pytest.mark.parametrize("boundary", ["epoch", "fold"])

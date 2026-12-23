@@ -161,12 +161,10 @@ def train_fold(Xtr, ytr, Xte, task, sids_tr, device, max_epochs, active, save_ep
 
 
 def array_digest(values):
-    array = np.ascontiguousarray(values)
+    array = np.asarray(values)
     if array.dtype.hasobject:
         array = array.astype(str)
-    h = hashlib.sha256(f"{array.dtype}:{array.shape}".encode())
-    h.update(memoryview(array).cast("B"))
-    return h.hexdigest()
+    return hashlib.sha256(f"{array.dtype}:{array.shape}".encode() + array.tobytes()).hexdigest()
 
 
 def run_folds(tag, windows, y, sample_ids, task, device, n_splits, max_epochs, checkpoint,

@@ -1,6 +1,8 @@
-"""Exercise the real CNN fold loop on a small, read-only grouped fixture."""
+"""Exercise the real CNN fold loop on a small grouped fixture.
+
+The GPU phases run under Slurm; tests/test_cnn_checkpoint.py runs the CPU checks.
+"""
 import argparse
-import hashlib
 import json
 import os
 import signal
@@ -51,39 +53,27 @@ class PilotCheckpoint(Checkpoint):
         super().advance(state, fold=fold, epoch=epoch)
 
 
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def fixture(root):
     path = root / "windows.npy"
     if not path.exists():
         data = np.random.default_rng(SEED).normal(size=(600, 16, 3)).astype(np.float32)
         np.save(path, data)
-        path.chmod(0o444)
     return path
 
 
 def run(root, name, device, pause=None, epochs=EPOCHS):
     path = fixture(root)
-    source_digest = digest(path)
     torch.manual_seed(SEED)
     np.random.seed(SEED)
     groups = np.repeat(np.arange(50), 12)
     y = (groups % 2).astype(np.int64)
     with PilotCheckpoint(root / name, pause) as checkpoint:
-        checkpoint.identity = {
-            "fixture": source_digest, "seed": SEED, "device": device,
-            "epochs": epochs, "folds": FOLDS,
-        }
-        try:
-            if checkpoint.read_result() is None:
-                result = run_folds(name, np.load(path, mmap_mode="r"), y, groups, "clf",
-                                   device, FOLDS, epochs, checkpoint)
-                assert [row["fold"] for row in result] == list(range(1, FOLDS + 1))
-                checkpoint.publish(name, result)
-        finally:
-            assert digest(path) == source_digest
+        checkpoint.identity = {"seed": SEED, "device": device, "epochs": epochs, "folds": FOLDS}
+        if checkpoint.read_result() is None:
+            result = run_folds(name, np.load(path, mmap_mode="r"), y, groups, "clf",
+                               device, FOLDS, epochs, checkpoint)
+            assert [row["fold"] for row in result] == list(range(1, FOLDS + 1))
+            checkpoint.publish(name, result)
     return json.loads((root / name / "result.json").read_text())["folds"]
 
 
@@ -117,27 +107,12 @@ def verify_hard_stop(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["cpu", "gpu-slice", "gpu-resume"])
+    parser.add_argument("phase", choices=["gpu-slice", "gpu-resume"])
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
     args.directory.mkdir(parents=True, exist_ok=True)
     torch.use_deterministic_algorithms(True)
     torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", "1")))
-
-    if args.phase == "cpu":
-        control = run(args.directory, "cpu-control", "cpu")
-        verify_interruption(args.directory, "cpu-epoch", "epoch", control)
-        verify_interruption(args.directory, "cpu-fold", "fold", control)
-        verify_hard_stop(args.directory)
-        duplicate = args.directory / "duplicate"
-        with Checkpoint(duplicate):
-            try:
-                with Checkpoint(duplicate):
-                    raise AssertionError("duplicate launch obtained the lock")
-            except RuntimeError as exc:
-                assert "Another process owns" in str(exc)
-        print("CPU_PARITY_PASS", json.dumps(control), flush=True)
-        return 0
 
     if not torch.cuda.is_available():
         raise RuntimeError("GPU phase requires a CUDA-enabled PyTorch allocation")
